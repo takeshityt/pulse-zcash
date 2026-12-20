@@ -12,7 +12,8 @@ Zcash Build Weekend. Category I: Payments, Finance & Commerce. Challenge: Overpa
 |---|---|
 | Real shielded check-in on testnet moves the deadline once | Works, transaction ids in `docs/NOTES.md` |
 | Letter opens after real silence, with one card or two of three | Works on testnet |
-| Exact cancel and duress cancel | Tested with simulated payments and simulated AI answers |
+| Exact cancel deletes the letter | Works on testnet, transaction id in `docs/NOTES.md` |
+| Duress cancel | Tested with simulated payments and simulated AI answers |
 | Overpay inference | Built. No call has succeeded yet because of a provider outage, see `docs/OVERPAY_PROOF.md` |
 
 ## 1. Team

@@ -9,6 +9,9 @@ All times are UTC+5. Testnet coins only.
 | Real check-in from the owner wallet to vault 293ad6ec36fd45e7 | 0.001 TAZ | `0bddd6f12d5f77a75d97a02fc221da33f73276e29636e435899e3724eb8144d4` | 4765809 | Deadline moved from 19:04:41 to 19:12:12, which is the block time plus 2 hours |
 | Second real check-in to the same vault | 0.001 TAZ | `2043be28df3f4e6e9b542207216819e4938d526f193ad25f1eca7ec759031c8e` | 4766078 | Deadline moved from 20:26:41 to 21:14:33, which is the block time plus 2 hours. Seen as mined about 40 seconds after sending |
 | Third real check-in to the same vault, recorded for the video | 0.001 TAZ | `04edd36b46c715e27d4577ae7fd986aef5db2ad822456d35f5713570da09e6aa` | 4766107 | Deadline moved from 21:14:33 to 21:25:36. Seen as mined about 50 seconds after sending |
+| Real exact cancel of vault 293ad6ec36fd45e7 | 0.001 TAZ | `a1f7543d74bfeba36f2ac8ce2eae4680f0ea07f5461a4ebc27b403733ea672ad` | 4766119 | The encrypted letter and half B were removed from our storage, and the right card is refused (403). Seen as mined about 45 seconds after sending |
+
+After the cancel the owner page keeps showing "Processing your cancel" while the AI is down. This is on purpose: a duress cancel would look the same.
 
 About the first check-in:
 - Sent at 17:11:38, block time 17:12:12, seen as mined at 17:12:24: about 46 seconds.

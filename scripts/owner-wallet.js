@@ -4,6 +4,7 @@
 //   node --env-file=.env scripts/owner-wallet.js balance          both wallets, after a full rescan
 //   node --env-file=.env scripts/owner-wallet.js fund             program wallet -> owner wallet, 0.005 TAZ
 //   node --env-file=.env scripts/owner-wallet.js checkin <name>   owner wallet -> vault in data/<name>.json, 0.001 TAZ
+// CANCEL_PHRASE='...' node --env-file=.env scripts/owner-wallet.js cancel <name>   exact cancel phrase only, deletes the letter
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { generateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english.js';
@@ -11,6 +12,7 @@ import { buildMemo, ownerAuth } from '../public/crypto.js';
 import { nextAddress, openLight, openWallet } from '../src/wallet.js';
 
 const FILE = 'data/owner-wallet.json';
+const MAX_FEE = 50_000n; // real fees were 10 000 zatoshi
 const [command, name] = process.argv.slice(2);
 const at = () => new Date().toISOString();
 
@@ -20,13 +22,13 @@ async function pay(opened, { to, zat, memo }) {
   for (let i = 0; ; i++) {
     await wallet.sync();
     const b = (await wallet.getBalance({ accountId })).amounts?.ironwood;
-    if (b && b.spendable >= zat + 100_000n) break;
+    if (b && b.spendable >= zat + MAX_FEE) break;
     if (i % 6 === 0) console.log(at(), `waiting for funds: total ${b?.total ?? 0n}, spendable ${b?.spendable ?? 0n} zatoshi`);
     if (i > 180) throw new Error('No spendable funds after 15 minutes');
     await new Promise((r) => setTimeout(r, 5000));
   }
   console.log(at(), 'sending');
-  const pending = await wallet.send({ signer, accountId, to, amount: zat, maxFee: 100_000n, ...(memo ? { memo: { text: memo } } : {}) });
+  const pending = await wallet.send({ signer, accountId, to, amount: zat, maxFee: MAX_FEE, ...(memo ? { memo: { text: memo } } : {}) });
   const state = await pending.snapshot();
   console.log(at(), 'sent', state.phase, state.steps.map((s) => s.txid).join(' '));
   // Ask the light server directly: pending.wait() did not see the block without extra syncs.
@@ -64,14 +66,16 @@ if (command === 'init') {
   const opened = await openWallet();
   await pay(opened, { to: JSON.parse(readFileSync(FILE, 'utf8')).address, zat: 500_000n });
   await opened.close();
-} else if (command === 'checkin') {
+} else if (command === 'checkin' || command === 'cancel') {
+  const phrase = process.env.CANCEL_PHRASE;
+  if (command === 'cancel' && !phrase) throw new Error('CANCEL_PHRASE is missing.');
   if (!process.env.OWNER_SEED) throw new Error('OWNER_SEED is missing. Run init first.');
   const v = JSON.parse(readFileSync(`data/${name}.json`, 'utf8'));
   const res = await fetch(`http://localhost:${process.env.PORT ?? 3000}/api/vaults/${v.vaultId}/owner`, { method: 'POST', body: JSON.stringify({ auth: await ownerAuth(v.ownerSecret) }) });
   const view = await res.json();
-  const memo = await buildMemo({ ownerSecret: v.ownerSecret, vaultId: v.vaultId, action: 'OK', counter: view.nextCounter });
+  const memo = await buildMemo({ ownerSecret: v.ownerSecret, vaultId: v.vaultId, action: command === 'cancel' ? 'CANCEL' : 'OK', counter: view.nextCounter, phrase });
   const opened = await openWallet({ seed: process.env.OWNER_SEED, birthdayHeight: JSON.parse(readFileSync(FILE, 'utf8')).birthdayHeight });
   await pay(opened, { to: view.address, zat: BigInt(view.priceZat), memo });
   await opened.close();
-} else throw new Error('Use: init, balance, fund or checkin <name>');
+} else throw new Error('Use: init, balance, fund, checkin <name> or cancel <name>');
 process.exit(0);
