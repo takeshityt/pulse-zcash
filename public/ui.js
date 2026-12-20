@@ -33,7 +33,10 @@ export function copyButton(button, getValue) {
 
 // One beat per real check-in. beats: [{ at }]; end: flatline time after a release, or null.
 export function drawEcg(host, { start, beats, deadline, now, end }) {
-  const W = Math.max(320, host.clientWidth || 1000), H = 220, mid = 130;
+  const H = 220;
+  const shown = matchMedia('(min-width: 760px)').matches ? 220 : 160;
+  const W = (Math.max(320, host.clientWidth) * H) / shown;
+  const mid = 130;
   const last = Math.max(now, deadline ?? now);
   const x = (t) => 24 + ((t - start) / Math.max(1, last - start)) * (W - 130);
   const stop = x(end ?? now);

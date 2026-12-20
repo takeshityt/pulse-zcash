@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { aiStatus, probeAi } from './ai.js';
 import { processPass } from './engine.js';
 import { createApp } from './server.js';
@@ -12,8 +12,14 @@ const opened = await openWallet();
 let chain = { ok: false, tipTime: 0, height: null };
 
 const port = Number(process.env.PORT ?? 3000);
-createApp({ store, issueAddress: () => nextAddress(opened), chain: () => chain })
-  .listen(port, '127.0.0.1', () => console.log(`Pulse (testnet) on http://localhost:${port}`));
+const deps = { store, issueAddress: () => nextAddress(opened), chain: () => chain };
+createApp(deps).listen(port, '127.0.0.1', () => console.log(`Pulse (testnet) on http://localhost:${port}`));
+// Optional, off by default: lets a phone on the same Wi-Fi open the pages.
+// HTTPS is required because browsers disable WebCrypto on plain http outside localhost.
+if (process.env.PHONE === '1') {
+  const tls = { key: readFileSync('data/phone-key.pem'), cert: readFileSync('data/phone-cert.pem') };
+  createApp({ ...deps, tls }).listen(3443, '0.0.0.0', () => console.log('Phone access on port 3443 (this network only)'));
+}
 
 const probe = () => probeAi().catch(() => {});
 probe();

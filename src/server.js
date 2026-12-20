@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createServer as createTlsServer } from 'node:https';
 import { ownerAuth } from '../public/crypto.js';
 import { aiStatus } from './ai.js';
 import { newVault, ownerView, safeEqual } from './engine.js';
@@ -34,7 +35,7 @@ async function readJson(req, limit = 200_000) {
 }
 
 // deps: { store, issueAddress, now, chain } ; chain() returns { ok, tipTime, height }
-export function createApp({ store, issueAddress, now = Date.now, chain = () => ({ ok: false }), minIntervalMs, draft = draftStatements }) {
+export function createApp({ store, issueAddress, now = Date.now, chain = () => ({ ok: false }), minIntervalMs, draft = draftStatements, tls }) {
   async function route(req) {
     const { pathname } = new URL(req.url, 'http://localhost');
     if (req.method === 'GET' && pathname === '/api/status') {
@@ -70,7 +71,7 @@ export function createApp({ store, issueAddress, now = Date.now, chain = () => (
     }
     return [404, { error: 'Not found' }];
   }
-  return createServer(async (req, res) => {
+  const handler = async (req, res) => {
     const page = req.method === 'GET' && staticFile(new URL(req.url, 'http://localhost').pathname);
     if (page) {
       res.writeHead(200, { ...HEADERS, 'Content-Type': TYPES[page[0]] });
@@ -84,5 +85,6 @@ export function createApp({ store, issueAddress, now = Date.now, chain = () => (
     }
     res.writeHead(status, { ...HEADERS, 'Content-Type': 'application/json' });
     res.end(JSON.stringify(body));
-  });
+  };
+  return tls ? createTlsServer(tls, handler) : createServer(handler);
 }

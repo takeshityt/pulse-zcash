@@ -8,7 +8,13 @@ let view = null;
 let shownCounter = null;
 
 const memoFor = (action, phrase) => buildMemo({ ownerSecret, vaultId: id, action, counter: view.nextCounter, phrase });
-const qr = (memo) => qrSvg(paymentUri({ address: view.address, zat: view.priceZat, memo }));
+// The same ZIP 321 request as a QR code (desktop) and as a link that opens the wallet (phone).
+function showPayment(kind, memo) {
+  const uri = paymentUri({ address: view.address, zat: view.priceZat, memo });
+  $(`${kind}-memo`).value = memo;
+  $(`${kind}-qr`).innerHTML = qrSvg(uri);
+  $(`${kind}-wallet`).href = uri;
+}
 
 // Same words for every cancel: nobody watching may learn which kind it was.
 const WORDS = {
@@ -30,6 +36,7 @@ async function render() {
   if (!active && view.state !== 'released') {
     for (const el of ['ecg', 'ok-qr', 'cancel-qr']) $(el).textContent = '';
     for (const el of ['ok-memo', 'cancel-memo', 'phrase']) $(el).value = '';
+    for (const el of ['ok-wallet', 'cancel-wallet']) $(el).removeAttribute('href');
     return;
   }
   drawEcg($('ecg'), { start: view.createdAt, beats: view.beats, deadline: view.deadline, now: Date.now(), end: view.state === 'released' ? view.deadline : null });
@@ -40,8 +47,8 @@ async function render() {
   if (active && shownCounter !== view.nextCounter) {
     shownCounter = view.nextCounter;
     const memo = await memoFor('OK');
-    $('ok-memo').value = memo;
-    $('ok-qr').innerHTML = qr(memo);
+    showPayment('ok', memo);
+    text('price', taz(view.priceZat));
     show('cancel-out', false);
   }
 }
@@ -49,8 +56,7 @@ async function render() {
 $('cancel').onsubmit = async (event) => {
   event.preventDefault();
   const memo = await memoFor('CANCEL', $('phrase').value.trim());
-  $('cancel-memo').value = memo;
-  $('cancel-qr').innerHTML = qr(memo);
+  showPayment('cancel', memo);
   show('cancel-out', true);
 };
 copyButton($('copy-memo'), () => $('ok-memo').value);

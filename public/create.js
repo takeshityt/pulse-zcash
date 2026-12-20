@@ -25,6 +25,7 @@ $('form').onsubmit = async (event) => {
     $('form').reset();
     show('form', false); show('intro', false); show('ecg', false); show('done', true);
     $('card-qr').innerHTML = qrSvg(card);
+    $('owner-qr').innerHTML = qrSvg(owner);
     $('owner-link').href = owner;
     $('owner-link').target = '_blank';
     copyButton($('copy-card'), () => card);

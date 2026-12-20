@@ -13,7 +13,8 @@
     "init": "node --env-file=.env scripts/init-wallet.js",
     "watch": "node --env-file=.env scripts/watch.js",
     "check:duress": "node --env-file=.env scripts/check-duress.js",
-    "start": "node --env-file=.env src/main.js"
+    "start": "node --env-file=.env src/main.js",
+    "start:phone": "sh scripts/start-phone.sh"
   },
   "dependencies": {
     "@scure/bip39": "2.5.0",

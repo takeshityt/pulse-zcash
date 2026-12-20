@@ -19,8 +19,10 @@
 <div class="split">
 <section>
 <h2>Check in</h2>
-<p>Scan with a testnet wallet, or copy the address and the memo. Each memo works once.</p>
-<div class="qr" id="ok-qr"></div>
+<p>Pay from a testnet wallet. The address, amount and memo are filled in. Each memo works once.</p>
+<a class="button wallet" id="ok-wallet">Open in wallet</a>
+<div class="qr pay-qr" id="ok-qr"></div>
+<p class="muted">Wallet did not open? Copy the memo and the address below, and send <span id="price"></span>.</p>
 <label>Memo <textarea class="memo" id="ok-memo" readonly></textarea></label>
 <div class="row"><button id="copy-memo">Copy the memo</button><button class="quiet" id="copy-address">Copy the address</button></div>
 </section>
@@ -28,7 +30,7 @@
 <h2>Cancel</h2>
 <p>Type your cancel phrase. It travels only inside the shielded payment.</p>
 <form id="cancel"><label>Phrase <input id="phrase" maxlength="100" autocomplete="off" required></label><button class="quiet">Prepare the cancel payment</button></form>
-<div id="cancel-out" hidden><div class="qr" id="cancel-qr"></div><label>Memo <textarea class="memo" id="cancel-memo" readonly></textarea></label><div class="row"><button id="copy-cancel">Copy the memo</button></div></div>
+<div id="cancel-out" hidden><a class="button wallet" id="cancel-wallet">Open in wallet</a><div class="qr pay-qr" id="cancel-qr"></div><label>Memo <textarea class="memo" id="cancel-memo" readonly></textarea></label><div class="row"><button id="copy-cancel">Copy the memo</button></div></div>
 </section>
 </div>
 </div>
