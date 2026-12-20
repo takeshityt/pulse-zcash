@@ -150,7 +150,7 @@ Read these first.
 - Whoever holds both the card (or two of three cards) and half B can read the letter.
 - Cancelling removes the ciphertext and half B from our storage. It is not forensic erasure.
 - **No Overpay call has succeeded so far.** The duress check and the press drafts have only been tested with simulated answers.
-- Our real check-in was sent between two wallets that we both own.
+- Our real check-ins were sent between two wallets that we both own.
 - **If the AI is unavailable, a duress phrase cannot release the letter.** The vault stays closed, deletes nothing and retries until the AI answers. While that cancel is pending, silence does not release the letter either.
 - A wrong AI answer on a duress phrase cannot be undone.
 - The secret alarm rule is stored readable on our server, and it is sent with the phrase to Overpay and the model provider. An exact cancel phrase never goes to the AI.

@@ -8,6 +8,7 @@ All times are UTC+5. Testnet coins only.
 | Program wallet to our separate owner wallet | 0.005 TAZ | `626b94607fecb62671830ae5aebc79a466b88b0fecd8a7c6f0f3204bff83feaf` | 4765792 | Mined |
 | Real check-in from the owner wallet to vault 293ad6ec36fd45e7 | 0.001 TAZ | `0bddd6f12d5f77a75d97a02fc221da33f73276e29636e435899e3724eb8144d4` | 4765809 | Deadline moved from 19:04:41 to 19:12:12, which is the block time plus 2 hours |
 | Second real check-in to the same vault | 0.001 TAZ | `2043be28df3f4e6e9b542207216819e4938d526f193ad25f1eca7ec759031c8e` | 4766078 | Deadline moved from 20:26:41 to 21:14:33, which is the block time plus 2 hours. Seen as mined about 40 seconds after sending |
+| Third real check-in to the same vault, recorded for the video | 0.001 TAZ | `04edd36b46c715e27d4577ae7fd986aef5db2ad822456d35f5713570da09e6aa` | 4766107 | Deadline moved from 21:14:33 to 21:25:36. Seen as mined about 50 seconds after sending |
 
 About the first check-in:
 - Sent at 17:11:38, block time 17:12:12, seen as mined at 17:12:24: about 46 seconds.
