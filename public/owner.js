@@ -1,6 +1,6 @@
 import { buildMemo, ownerAuth } from '/crypto.js';
 import { qrSvg } from '/qrcode.js';
-import { $, clock, copyButton, drawEcg, fragment, paymentUri, post, show, span, systemLine, taz, text, vaultId } from '/ui.js';
+import { $, countdown, drawLine, copyButton, drawEcg, fragment, paymentUri, post, show, systemLine, taz, text, vaultId, when } from '/ui.js';
 
 const ownerSecret = fragment();
 const id = vaultId();
@@ -18,12 +18,24 @@ function showPayment(kind, memo) {
 
 // Same words for every cancel: nobody watching may learn which kind it was.
 const WORDS = {
-  armed: () => [view.beats.length ? 'Your heartbeat is steady.' : 'Send your first check-in.', `Check in before ${clock(view.deadline)}, in ${span(view.deadline - Date.now())}.`],
-  grace: () => ['Check in now.', `The deadline passed at ${clock(view.deadline)}. The letter opens ${span(view.graceMs)} after it.`],
+  armed: () => [view.beats.length ? 'Alive.' : 'Send your first check-in.', `Check in before ${when(view.deadline)}.`],
+  grace: () => ['Check in now.', `The deadline passed at ${when(view.deadline)}. A check-in still stops the letter from opening.`],
   processing: () => ['Processing your cancel.', 'This can take a few minutes. You can close this page.'],
   cancelled: () => ['This vault is cancelled.', 'There is nothing more to do.'],
   released: () => ['The signal stopped. The letter is open.', 'Your recipient can now read it with their card.'],
 };
+
+// Ticks every second between the server answers. Hidden in every other state, so all cancels look the same.
+function tickCount() {
+  const on = view?.state === 'armed' || view?.state === 'grace';
+  show('count', on);
+  if (!on) return;
+  const grace = view.state === 'grace';
+  text('left', countdown(view.deadline + (grace ? view.graceMs : 0) - Date.now()));
+  text('left-label', grace ? 'until the letter opens, at the earliest' : 'left to check in');
+  $('left').className = grace ? 'alarm' : '';
+}
+setInterval(tickCount, 1000);
 
 // Left: only fields checked against a public testnet explorer. Right: what the owner knows.
 async function renderPanel(active) {
@@ -31,24 +43,27 @@ async function renderPanel(active) {
   show('panel', Boolean(beat));
   if (!beat) return;
   text('w-txid', beat.txid); text('w-block', String(beat.height ?? 'unknown'));
-  text('w-time', new Date(beat.at).toLocaleString()); text('w-size', beat.size ? `${beat.size} bytes` : 'Loading');
+  text('w-time', new Date(beat.at).toLocaleString('en-GB')); text('w-size', beat.size ? `${beat.size} bytes` : 'Loading');
   $('w-link').href = `https://blockexplorer.one/zcash/testnet/tx/${beat.txid}`;
   text('y-meaning', `Check-in number ${beat.counter}: I am alive`); text('y-amount', taz(beat.value));
   text('y-memo', await buildMemo({ ownerSecret, vaultId: id, action: 'OK', counter: beat.counter }));
-  text('y-deadline', active ? clock(view.deadline) : 'Passed');
+  text('y-deadline', active ? when(view.deadline) : 'Passed');
 }
 
 async function render() {
   const [headline, detail] = WORDS[view.state]();
   text('headline', headline); text('detail', detail);
-  $('headline').className = ['grace', 'released'].includes(view.state) ? 'alarm' : '';
+  $('headline').className = { armed: view.beats.length ? 'alive' : '', grace: 'alarm', released: 'alarm' }[view.state] ?? '';
+  tickCount();
   const active = view.state === 'armed' || view.state === 'grace';
   show('live', active); show('notice', active && view.notice === 'phrase_not_recognised');
-  show('ecg', active || view.state === 'released'); show('money', active || view.state === 'released');
+  show('money', active || view.state === 'released');
   show('shortfall', active && view.shortfallZat > 0);
   if (!active && view.state !== 'released') {
-    for (const el of ['ecg', 'ok-qr', 'cancel-qr', 'y-memo', 'w-txid']) $(el).textContent = '';
+    drawLine($('ecg'), false, 'No heartbeat is recorded any more.'); // the same for every cancel
+    for (const el of ['ok-qr', 'cancel-qr', 'y-memo', 'w-txid']) $(el).textContent = '';
     show('panel', false);
+    $('cancel-box').open = false;
     for (const el of ['ok-memo', 'cancel-memo', 'phrase']) $(el).value = '';
     for (const el of ['ok-wallet', 'cancel-wallet']) $(el).removeAttribute('href');
     return;

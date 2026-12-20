@@ -8,7 +8,9 @@ import { draftStatements } from './press.js';
 import { qrBundle } from './qr-bundle.js';
 
 const file = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url));
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2' };
+// Headings and letters. Served by us, so the pages make no outside request. Covers Latin, Russian and Kazakh.
+const font = (subset) => readFileSync(new URL(`../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-${subset}-wght-normal.woff2`, import.meta.url));
 // The audited Shamir package, served as it is; only its one import path is rewritten for the browser.
 const shamir = (name) => readFileSync(new URL(`../node_modules/shamir-secret-sharing/esm/${name}.js`, import.meta.url), 'utf8')
   .replace("'shamir-secret-sharing/csprng'", "'/shamir-csprng.js'");
@@ -20,6 +22,8 @@ function staticFile(pathname) {
   if (pathname === '/qrcode.js') return ['js', qrBundle()];
   if (pathname === '/shamir.js') return ['js', shamir('index')];
   if (pathname === '/shamir-csprng.js') return ['js', shamir('csprng')];
+  const subset = /^\/serif-(latin|latin-ext|cyrillic|cyrillic-ext)\.woff2$/.exec(pathname);
+  if (subset) return ['woff2', font(subset[1])];
   const name = pathname.slice(1);
   return ASSETS.includes(name) ? [name.split('.').pop(), file(name)] : null;
 }
@@ -82,7 +86,7 @@ export function createApp({ store, issueAddress, now = Date.now, chain = () => (
   const handler = async (req, res) => {
     const page = req.method === 'GET' && staticFile(new URL(req.url, 'http://localhost').pathname);
     if (page) {
-      res.writeHead(200, { ...HEADERS, 'Content-Type': TYPES[page[0]] });
+      res.writeHead(200, { ...HEADERS, 'Content-Type': TYPES[page[0]], ...(page[0] === 'woff2' ? { 'Cache-Control': 'max-age=86400' } : {}) });
       return res.end(page[1]);
     }
     let status, body;

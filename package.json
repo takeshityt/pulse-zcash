@@ -19,6 +19,7 @@
     "demo": "node scripts/demo-data.js"
   },
   "dependencies": {
+    "@fontsource-variable/source-serif-4": "5.3.2",
     "@scure/bip39": "2.5.0",
     "@zcashlabs/zcash.js": "2.0.1",
     "patch-package": "8.0.1",

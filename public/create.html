@@ -5,37 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pulse: a letter that opens when you go silent</title>
 <link rel="icon" href="data:,">
+<link rel="preload" href="/serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/create.js"></script>
 </head>
 <body>
 <header class="top"><a href="/">Pulse</a><span class="muted" id="system" role="status">Checking the chain</span></header>
-<div class="strip" id="ecg"></div>
-<main>
-<section class="intro" id="intro">
-<div>
-<h1>When your heartbeat stops, your letter opens.</h1>
-<p>Check in with small shielded Zcash payments. Nobody can see them, and nobody can see when they stop. Testnet prototype: do not rely on it in real danger.</p>
+<section class="hero" id="intro">
+<h1>A heartbeat only you can send. <span>When it stops, your letter opens.</span></h1>
+<div class="stage"><div class="strip" id="ecg"></div><div class="env" id="env"><div class="env-back"></div><div class="env-sheet"><p id="sample" aria-label="If you are reading this, I have not checked in. Look in the blue folder."></p></div><div class="env-front"></div><div class="env-flap"></div><div class="env-seal seal"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 13h9l3 4 5-14 5 18 3-8h11"/></svg></div></div></div>
+<div class="hero-foot">
+<p>Each beat is a small shielded Zcash payment. Nobody else can see it, and nobody can see the day it stops.</p>
+<div class="row"><a class="button" href="#form">Write your letter</a><button class="link" id="replay" type="button">Play the example again</button></div>
+<p class="muted small">Testnet prototype. Do not rely on it in real danger.</p>
 </div>
-<figure class="sample"><p id="sample" aria-label="If you are reading this, I have not checked in. Look in the blue folder."></p><figcaption class="muted">Example: the line stops, the letter opens.</figcaption></figure>
 </section>
+<main>
 <form id="form">
-<label>Your letter <small>Encrypted in this browser. The server never receives the text.</small>
-<textarea id="letter" required maxlength="8000" placeholder="If you are reading this, I have not checked in."></textarea></label>
+<div class="write">
+<label for="letter"><span class="title">Your letter</span><small>Encrypted in this browser. The server never receives the text.</small></label>
+<textarea id="letter" class="paper" required maxlength="8000" placeholder="If you are reading this, I have not checked in."></textarea>
+</div>
+<div class="settings">
+<section class="box"><h2>Your rhythm</h2>
 <fieldset>
 <label>Check in every, minutes <input id="interval" type="number" min="5" max="500000" value="10" required></label>
 <label>Missed check-ins allowed <input id="missed" type="number" min="1" max="100" value="1" required></label>
 <label>Extra wait, minutes <input id="grace" type="number" min="1" max="500000" value="2" required></label>
-</fieldset>
+</fieldset></section>
+<section class="box"><h2>Your two ways to cancel</h2>
 <label>Cancel phrase <small>Typed exactly, it deletes the letter. The server keeps only a hash.</small>
 <input id="phrase" required maxlength="100" autocomplete="off"></label>
 <label>Secret alarm <small>If someone forces you to cancel, a phrase that fits this rule releases the letter instead. The server can read this rule and sends it to an AI model.</small>
-<input id="rule" required maxlength="500" autocomplete="off" placeholder="If I mention rain, I am being forced."></label>
-<label class="check"><input type="checkbox" id="threshold"><span>Use three recipients <small>You get three cards. Any two of them open the letter; one alone reveals nothing.</small></span></label>
+<input id="rule" required maxlength="500" autocomplete="off" placeholder="If I mention rain, I am being forced."></label></section>
+<section class="box"><h2>Who can open it</h2>
+<label class="check"><input type="checkbox" id="threshold"><span>Use three recipients <small>You get three cards. Any two of them open the letter; one alone reveals nothing.</small></span></label></section>
 <button id="submit">Seal the letter</button>
 <p class="alarm" id="error" role="alert" hidden></p>
+</div>
 </form>
-<section id="done" class="state" hidden>
+<section id="done" class="done" hidden>
 <h1>The letter is sealed.</h1>
 <p>Do both steps now. Neither link can be recovered after you leave this page.</p>
 <div class="split">
@@ -44,9 +53,9 @@
 <p id="cards-help">Print it. It holds half of the key, which the server never sees.</p>
 <div class="cards" id="cards"></div>
 <div class="row"><button id="print">Print</button></div>
-<template id="card"><div class="card"><h2>A sealed letter for you</h2><div class="qr"></div><p class="card-text">Scan this code to check the letter. It opens only after its owner goes silent. Keep the card private.</p><button class="quiet copy-card" type="button">Copy the card link</button></div></template>
+<template id="card"><div class="card-wrap"><div class="card"><svg class="fold" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 300 92 600 0"/></svg><div class="seal"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 13h9l3 4 5-14 5 18 3-8h11"/></svg></div><div class="card-body"><div><h2>A sealed letter for you</h2><p class="card-text">Scan this code to check the letter. It opens only after its owner goes silent. Keep the card private.</p></div><div class="qr"></div></div></div><button class="quiet copy-card" type="button">Copy the card link</button></div></template>
 </div>
-<div>
+<div class="box">
 <h2>Keep your owner page private</h2>
 <p>You check in and cancel from there. Anyone with the link can do the same, so save it like a password.</p>
 <div class="qr pay-qr" id="owner-qr"></div><p class="pay-qr muted">Scan to open your owner page on your phone.</p>

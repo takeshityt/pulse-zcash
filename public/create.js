@@ -5,22 +5,28 @@ import { qrSvg } from '/qrcode.js';
 import { $, copyButton, drawEcg, post, show, systemLine, text } from '/ui.js';
 
 systemLine($('system'));
-// Nothing recorded yet: an illustration of five beats and a flatline, labelled as an example.
-drawEcg($('ecg'), { start: 0, now: 100, deadline: null, end: 72, beats: [10, 24, 38, 52, 66].map((at) => ({ at })) });
-$('ecg').querySelector('svg').insertAdjacentHTML('beforeend', '<text x="24" y="34">Example</text>');
-
-// The opening scene: an unreadable letter becomes readable when the example line goes flat.
+// The opening scene, labelled as an example: the line beats, goes flat, and the envelope opens.
 const SAMPLE = 'If you are reading this, I have not checked in. Look in the blue folder.';
 const NOISE = 'x7Qa9ZkR2mVt4LpW8sHc3NfY6dJb';
 const scramble = (open) => [...SAMPLE].map((c, i) => (i < open || c === ' ' ? c : NOISE[(i * i * 5 + i * 3 + open) % NOISE.length])).join('');
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) text('sample', SAMPLE);
-else {
+const FLAT_AT_MS = 5000; // the same moment as the .slow animation in style.css
+let timers = [];
+function playExample() {
+  timers.forEach(clearInterval);
+  $('env').classList.remove('open');
+  delete $('ecg').dataset.event;
+  drawEcg($('ecg'), { start: 0, now: 100, deadline: null, end: 60, beats: [6, 18, 30, 42, 54].map((at) => ({ at })), note: 'Example', slow: true });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { $('env').classList.add('open'); text('sample', SAMPLE); return; }
   text('sample', scramble(0));
-  setTimeout(() => {
+  timers = [setTimeout(() => {
+    $('env').classList.add('open');
     let open = 0;
     const step = setInterval(() => { open += 2; text('sample', scramble(open)); if (open >= SAMPLE.length) clearInterval(step); }, 35);
-  }, 2600);
+    timers.push(step);
+  }, FLAT_AT_MS)];
 }
+playExample();
+$('replay').onclick = playExample;
 
 function showCards(links) {
   const many = links.length > 1;
@@ -56,7 +62,7 @@ $('form').onsubmit = async (event) => {
     const owner = `${location.origin}/o/${body.vaultId}#${ownerSecret}`;
     showCards((secrets ?? [halfA]).map(link));
     $('form').reset();
-    show('form', false); show('intro', false); show('ecg', false); show('done', true);
+    show('form', false); show('intro', false); show('done', true);
     $('owner-qr').innerHTML = qrSvg(owner);
     $('owner-link').href = owner;
     $('owner-link').target = '_blank';

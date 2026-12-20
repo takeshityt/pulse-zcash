@@ -78,7 +78,7 @@ The injection tests check our handling, with simulated model answers. They do no
 ## 4. Installation
 
 - **Prerequisites:** Node.js 22 (developed with 22.24), internet access. No Rust and no build step.
-- **Dependencies:** `@zcashlabs/zcash.js`, `@scure/bip39`, `qrcode`, `shamir-secret-sharing`, `patch-package`.
+- **Dependencies:** `@zcashlabs/zcash.js`, `@scure/bip39`, `qrcode`, `shamir-secret-sharing`, `@fontsource-variable/source-serif-4` (font files), `patch-package`.
 
 ```sh
 npm ci

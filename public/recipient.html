@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pulse: a sealed letter for you</title>
 <link rel="icon" href="data:,">
+<link rel="preload" href="/serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/recipient.js"></script>
 </head>
 <body>
 <header class="top"><a href="/">Pulse</a><span class="muted" id="system" role="status">Checking the chain</span></header>
-<main>
+<div class="stage centre"><div class="strip" id="ecg"></div><div class="env" id="env"><div class="env-back"></div><div class="env-sheet"></div><div class="env-front"></div><div class="env-flap"></div><div class="env-seal seal"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 13h9l3 4 5-14 5 18 3-8h11"/></svg></div></div></div>
+<main class="narrow">
 <section class="state" aria-live="polite"><h1 id="headline">Checking the letter</h1><p id="detail"></p></section>
-<form id="combine" hidden>
+<form id="combine" class="box" hidden>
 <label>Link of a second card <small>Ask another holder for their card link. Both cards stay in this browser.</small>
 <input id="second" autocomplete="off" spellcheck="false" required></label>
 <button>Combine the two cards</button>
 <p class="notice" id="combine-error" role="alert" hidden></p>
 </form>
 <section id="opened" hidden>
-<p class="letter" id="letter"></p>
-<div class="later">
+<p class="letter paper" id="letter"></p>
+<div class="later box">
 <h2>Draft a press statement</h2>
 <p>This sends the full text of the letter to our server, to Overpay and to the AI model provider. Until you agree, the text stays in this browser. We keep no copy.</p>
 <form id="press"><label class="check"><input type="checkbox" id="consent" required><span>I agree to send the letter text</span></label>

@@ -1,7 +1,7 @@
 import { openLetter, recipientAuth } from '/crypto.js';
 import { combine } from '/shamir.js';
 import { cardKind, combineCards, parseCardLink } from '/shares.js';
-import { $, fragment, post, show, systemLine, text, vaultId } from '/ui.js';
+import { $, drawLine, fragment, post, show, systemLine, text, vaultId } from '/ui.js';
 
 let halfA = fragment(); // stays in this browser
 const id = vaultId();
@@ -9,6 +9,8 @@ const mine = { vaultId: id, secret: halfA };
 const isShare = cardKind(halfA) === 'share';
 let letter = null;
 let timer;
+// The line never shows the owner's real heartbeat: a card holder must not learn whether the owner is active.
+drawLine($('ecg'), false);
 
 async function check() {
   systemLine($('system'));
@@ -28,6 +30,8 @@ async function check() {
       text('headline', 'The letter is open.');
       text('detail', 'Its owner stopped checking in or asked for help. It was decrypted in this browser.');
       text('letter', letter);
+      drawLine($('ecg'), true);
+      $('env').classList.add('open');
       show('opened', true);
     } else if (isShare) {
       halfA = mine.secret;
@@ -65,7 +69,7 @@ $('press').onsubmit = async (event) => {
     for (const [code, name] of [['en', 'English'], ['ru', 'Russian'], ['kk', 'Kazakh']]) {
       if (!body.statements[code]) { failed.push(name); continue; }
       const box = document.createElement('section');
-      box.className = 'draft';
+      box.className = 'draft paper';
       const h = document.createElement('h2');
       h.textContent = name;
       const label = document.createElement('p');
