@@ -47,7 +47,7 @@ Aruzhan is a fictional journalist. The letter, the names and the phrases are inv
 
 > To say "I am alive", she sends a tiny Zcash payment.
 > It carries a secret code that works only once.
-> I cut the waiting time here. It took [MEASURED TIME, IN WORDS].
+> I cut the waiting time here. It took less than a minute.
 > Her heart beats again, and the countdown starts over.
 
 ### 5. Why Zcash, 1:09 to 1:34
@@ -105,6 +105,6 @@ Aruzhan is a fictional journalist. The letter, the names and the phrases are inv
 > Today the provider is down. We show the failure, and we invent nothing.
 
 ## After recording
-- Replace [MEASURED TIME, IN WORDS] with the measured value, for example "two minutes".
+- Scene 4 says "less than a minute": our measured check-in took about 46 seconds. If the recorded one takes longer, change the line.
 - Check that the length is 3:00 or less.
 - Watch once for secrets: `.env`, owner links, the seed, personal data.

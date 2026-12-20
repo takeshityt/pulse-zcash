@@ -27,7 +27,7 @@ export async function openWallet({ seed = process.env.PULSE_SEED, birthdayHeight
     const birthday = await resolveBirthday({ light, firstScanHeight: birthdayHeight });
     const { account, signer } = await wallet.accounts.import({ mnemonic, accountIndex: accountIndex(0), birthday });
     return {
-      light, wallet, accountId: account.id,
+      light, wallet, signer, accountId: account.id,
       async close() { await wallet.close(); await signer.dispose(); },
     };
   } catch (error) {

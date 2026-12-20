@@ -7,6 +7,8 @@ const secrets = new Map();
 const add = (name, value) => { if (typeof value === 'string' && value.length >= 12) secrets.set(value, name); };
 add('wallet seed', process.env.PULSE_SEED);
 add('seed words', process.env.PULSE_SEED?.split(' ').slice(0, 4).join(' '));
+add('owner seed', process.env.OWNER_SEED);
+add('owner seed words', process.env.OWNER_SEED?.split(' ').slice(0, 4).join(' '));
 add('Overpay key', process.env.OVERPAY_TOKEN);
 if (existsSync('data/vaults.json')) {
   for (const v of JSON.parse(readFileSync('data/vaults.json', 'utf8'))) {

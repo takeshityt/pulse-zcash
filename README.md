@@ -52,6 +52,7 @@ The light server and any network observer can also see our server's connections.
 | Threat | What Pulse does | Checked by |
 |---|---|---|
 | Our server stops, or the chain stalls | That time is added to the deadline. A letter opens only after the scanned chain itself passed the deadline and the grace period | `test/vault.test.js`, `test/reliability.test.js` |
+| The computer running the server falls asleep | The letter does not open early: the time asleep is added to the deadline. Seen on December 20, 2026: after a real Mac sleep, the deadline of a test vault had moved from 16:59:04 to 17:30:21 | `test/vault.test.js`, `test/reliability.test.js` |
 | A check-in memo is copied and sent again | The code is an HMAC of the vault, the action and a counter, and each counter works once | `test/core.test.js` |
 | The same payment is found twice after a rescan | Each transaction output is counted once | `test/core.test.js`, `test/reliability.test.js` |
 | Someone watches the owner cancel under pressure | Cancel and duress give byte-identical server responses, also during an AI outage | `test/e2e.test.js`, `test/pages.test.js` |
@@ -120,7 +121,7 @@ The tests use an injected clock, simulated payments and simulated AI answers. Th
 | `npm test` | All tests pass |
 | Seal a letter on the home page with a 5 minute interval and a 1 minute extra wait | A card for the recipient and an owner page |
 | Open the card link at once | "This letter is sealed." |
-| Pay the request on the owner page from a testnet wallet | TODO after the real check-in: a new beat, and the deadline moves once |
+| Pay the request on the owner page from a testnet wallet | A new beat, and the deadline moves once. Seen on testnet in about 46 seconds, see `docs/NOTES.md` |
 | Send nothing until the deadline and the extra wait pass | The owner page shows a flat line, and the card link opens the letter |
 | Tick "Use three recipients" when sealing, open one card and add the link of a second one | Two different cards open the letter after silence; one card, the same card twice or a card of another letter is refused |
 | Change one character in the part after `#` of the card link | "There is no letter for this card." |
@@ -128,7 +129,7 @@ The tests use an injected clock, simulated payments and simulated AI answers. Th
 | `npm run scan` | "clean" for the server log, the tracked files and the git history |
 | `npm run check:duress` | Four real Overpay answers with their cost, or an honest "AI unavailable" |
 
-Successful Overpay order ids are written to `docs/OVERPAY_PROOF.md`. If that file is missing, no call has succeeded yet.
+`docs/OVERPAY_PROOF.md` lists the real Overpay order ids. Successful calls are added to its last table; while that table is empty, no call has succeeded yet.
 
 ## 7. Project Limitations
 
