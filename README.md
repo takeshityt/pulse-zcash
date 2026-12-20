@@ -6,6 +6,15 @@ Zcash Build Weekend. Category I: Payments, Finance & Commerce. Challenge: Overpa
 
 > Testnet prototype. Do not rely on it in real danger.
 
+**Status on December 20, 2026**
+
+| Part | State |
+|---|---|
+| Real shielded check-in on testnet moves the deadline once | Works, transaction ids in `docs/NOTES.md` |
+| Letter opens after real silence, with one card or two of three | Works on testnet |
+| Exact cancel and duress cancel | Tested with simulated payments and simulated AI answers |
+| Overpay inference | Built. No call has succeeded yet because of a provider outage, see `docs/OVERPAY_PROOF.md` |
+
 ## 1. Team
 
 - Name: Takeshi (solo builder)
@@ -104,6 +113,8 @@ This also applies `patches/`: SDK 2.0.1 does not list light server protocol `v0.
 
 Optional: `npm run demo`, in a second terminal, creates three fictional vaults: one armed, one that opens after real silence, and one with three cards. It takes 6 to 10 minutes because it waits for the real deadline. The links are written to `data/demo-links.html`.
 
+Optional: no testnet wallet at hand? `scripts/owner-wallet.js` creates a second wallet that plays the owner and sends real check-ins. The program wallet needs some TAZ first. The commands are at the top of the file.
+
 Optional: `npm run start:phone` also serves the pages over HTTPS to phones on the same Wi-Fi, with a self-signed certificate. Use it only on a network you trust.
 
 Keep `.env` and `data/` private. They hold the wallet seed and the vault records.
@@ -138,6 +149,8 @@ Read these first.
 - **The server decides when silence has happened.** A dishonest or broken server can release half B early, or never.
 - Whoever holds both the card (or two of three cards) and half B can read the letter.
 - Cancelling removes the ciphertext and half B from our storage. It is not forensic erasure.
+- **No Overpay call has succeeded so far.** The duress check and the press drafts have only been tested with simulated answers.
+- Our real check-in was sent between two wallets that we both own.
 - **If the AI is unavailable, a duress phrase cannot release the letter.** The vault stays closed, deletes nothing and retries until the AI answers. While that cancel is pending, silence does not release the letter either.
 - A wrong AI answer on a duress phrase cannot be undone.
 - The secret alarm rule is stored readable on our server, and it is sent with the phrase to Overpay and the model provider. An exact cancel phrase never goes to the AI.
