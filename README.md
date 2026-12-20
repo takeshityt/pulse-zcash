@@ -88,18 +88,20 @@ This also applies `patches/`: SDK 2.0.1 does not list light server protocol `v0.
 
 ## 5. Running the Project
 
-1. Create `.env` with an Overpay developer key. Without it everything works except the AI features.
-   ```
-   OVERPAY_TOKEN=your-key
+1. Create a file named `.env` in the project folder. The Overpay developer key is optional: leave the value empty and everything works except the AI features.
+   ```sh
+   echo 'OVERPAY_TOKEN=' > .env
    ```
 2. Create the testnet wallet once. The seed is added to `.env` and is never printed.
    ```sh
    npm run init
    ```
-3. Start the server and open http://localhost:3000
+3. Start the server and open http://localhost:3000 . Use `PORT=3100 npm start` if the port is taken.
    ```sh
    npm start
    ```
+
+Optional: `npm run demo`, in a second terminal, creates three fictional vaults: one armed, one that opens after real silence, and one with three cards. It takes 6 to 10 minutes because it waits for the real deadline. The links are written to `data/demo-links.html`.
 
 Optional: `npm run start:phone` also serves the pages over HTTPS to phones on the same Wi-Fi, with a self-signed certificate. Use it only on a network you trust.
 
@@ -160,5 +162,6 @@ Not built. Nothing here is claimed as working.
 
 - Built during Build Weekend: everything in `src/`, `public/`, `scripts/` and `test/`.
 - The 2-of-3 split uses `shamir-secret-sharing` by Privy (Apache-2.0). Its authors publish audits by Cure53 and Zellic. We wrote no secret-sharing code of our own.
-- Reused: the packages listed under Installation, under their own licences. The patch to `@zcashlabs/zcash.js` (MIT) is in `patches/`.
+- Reused: the packages listed under Installation, under their own licences. The patch to `@zcashlabs/zcash.js` (MIT) is in `patches/`. See `THIRD_PARTY_NOTICES.md`.
+- Pulse itself is under the MIT licence, see `LICENSE`.
 - AI-generated code: most of the code, tests and documentation was written by Claude Code under the direction of Takeshi, and checked with the tests and the real testnet runs described above.

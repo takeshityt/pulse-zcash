@@ -15,7 +15,8 @@
     "check:duress": "node --env-file=.env scripts/check-duress.js",
     "start": "node --env-file=.env src/main.js",
     "start:phone": "sh scripts/start-phone.sh",
-    "scan": "node --env-file=.env scripts/scan-secrets.js"
+    "scan": "node --env-file=.env scripts/scan-secrets.js",
+    "demo": "node scripts/demo-data.js"
   },
   "dependencies": {
     "@scure/bip39": "2.5.0",
