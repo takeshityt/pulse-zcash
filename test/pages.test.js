@@ -75,3 +75,14 @@ test('ZIP 321 request carries the exact memo', () => {
   assert.equal(Buffer.from(uri.searchParams.get('memo'), 'base64url').toString(), 'PULSE1 Құпия');
   assert.equal(typeof probeAi, 'function');
 });
+
+test('the owner page renders a cancelled vault, which has no beats', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { v } = await makeVault(openStore());
+  const view = ownerView({ ...v, state: 'cancelled', cancel: { status: 'closed', receivedAt: 0 } }, CANCEL_MIN_MS);
+  assert.equal(view.beats, undefined);
+  const js = readFileSync(new URL('../public/owner.js', import.meta.url), 'utf8');
+  const start = js.indexOf('async function render()');
+  const before = js.slice(start, js.indexOf('drawLine(', start)); // runs for every state
+  assert.ok(!/view\.beats\.length/.test(before));
+});

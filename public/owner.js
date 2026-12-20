@@ -83,12 +83,13 @@ async function render() {
   $('headline').classList.toggle('long', headline.length > 18);
   tickCount();
   // A check-in that arrives while the page is open lights up the countdown once.
-  if (shownBeats !== null && view.beats.length > shownBeats) {
+  const beats = view.beats?.length ?? 0; // a cancelled vault sends no beats
+  if (shownBeats !== null && beats > shownBeats) {
     $('count').classList.remove('fresh');
     void $('count').offsetWidth; // restarts the animation
     $('count').classList.add('fresh');
   }
-  shownBeats = view.beats.length;
+  shownBeats = beats;
   const active = view.state === 'armed' || view.state === 'grace';
   show('live', active); show('notice', active && view.notice === 'phrase_not_recognised');
  
