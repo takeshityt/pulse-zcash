@@ -68,3 +68,24 @@ export async function listPayments({ wallet, accountId }) {
   }
   return payments.sort((a, b) => a.height - b.height);
 }
+
+// Time of a block in ms. TreeState protobuf: 1 network, 2 height, 3 hash, 4 time (seconds).
+export function treeStateTime(bytes) {
+  let i = 0;
+  const varint = () => {
+    let n = 0, mul = 1, b;
+    do { b = bytes[i++]; n += (b & 127) * mul; mul *= 128; } while (b & 128);
+    return n;
+  };
+  while (i < bytes.length) {
+    const tag = varint();
+    if ((tag & 7) === 2) { const len = varint(); i += len; continue; }
+    if ((tag & 7) !== 0) break;
+    const value = varint();
+    if (tag >> 3 === 4) return value * 1000;
+  }
+  throw new Error('Block time is missing');
+}
+export async function blockTime(light, height) {
+  return treeStateTime((await light.getTreeState({ height })).encoded);
+}

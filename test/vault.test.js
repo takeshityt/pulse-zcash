@@ -4,7 +4,7 @@ import { applyCheckIn, createVault, tick } from '../src/vault.js';
 
 const MIN = 60_000;
 const fresh = () => createVault({ id: 'v1', intervalMs: 5 * MIN, missed: 2, graceMs: 2 * MIN, now: 0 });
-const pay = (txid, paidAt) => ({ txid, pool: 'ironwood', outputIndex: 0, paidAt });
+const pay = (txid, paidAt) => ({ txid, pool: 'ironwood', outputIndex: 0, value: 100000, paidAt });
 const ok = (now) => ({ now, sync: { ok: true, tipTime: now } });
 const run = (v, from, to) => { for (let t = from; t <= to; t += MIN) v = tick(v, ok(t)); return v; };
 
