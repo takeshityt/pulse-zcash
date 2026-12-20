@@ -1,4 +1,4 @@
-// GATE 0 check: prints every received payment. For test payments only: it shows memos.
+// Prints every received payment. For test payments only: it shows memos.
 // Usage: npm run watch            keep watching
 //        npm run watch -- --once  one sync, then exit
 import { listPayments, openWallet } from '../src/wallet.js';
