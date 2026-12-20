@@ -177,6 +177,6 @@ Not built. Nothing here is claimed as working.
 - Built during Build Weekend: everything in `src/`, `public/`, `scripts/` and `test/`.
 - The 2-of-3 split uses `shamir-secret-sharing` by Privy (Apache-2.0). Its authors publish audits by Cure53 and Zellic. We wrote no secret-sharing code of our own.
 - Reused: the packages listed under Installation, under their own licences. The patch to `@zcashlabs/zcash.js` (MIT) is in `patches/`. See `THIRD_PARTY_NOTICES.md`.
-- The envelope and wax seal pictures in `public/assets/` were supplied by Takeshi. We cut out their background.
 - Pulse itself is under the MIT licence, see `LICENSE`.
 - AI-generated code: most of the code, tests and documentation was written by Claude Code under the direction of Takeshi, and checked with the tests and the real testnet runs described above.
+- AI-generated images: the envelope and wax seal in `public/assets/` were generated with ChatGPT (OpenAI image model) from prompts by Takeshi. Claude Code cut out their background and resized them.
