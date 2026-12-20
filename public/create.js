@@ -62,7 +62,7 @@ $('form').onsubmit = async (event) => {
     const owner = `${location.origin}/o/${body.vaultId}#${ownerSecret}`;
     showCards((secrets ?? [halfA]).map(link));
     $('form').reset();
-    show('form', false); show('intro', false); show('done', true);
+    show('form', false); show('intro', false); show('why', false); show('done', true);
     $('owner-qr').innerHTML = qrSvg(owner);
     $('owner-link').href = owner;
     $('owner-link').target = '_blank';

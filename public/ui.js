@@ -76,11 +76,13 @@ export function drawEcg(host, { start, beats: all, deadline, now, end, note = ''
   const ended = end != null;
   const size = `font-size="${15 * px}"`;
   const mark = deadline && !ended ? `<line class="mark" stroke-width="${1.5 * px}" x1="${x(deadline)}" x2="${x(deadline)}" y1="30" y2="200"/><text ${size} x="${Math.min(x(deadline) + 8 * px, W - 76 * px)}" y="42">deadline</text>` : '';
+  // The time left until the deadline, still empty.
+  const ahead = deadline && !ended && x(deadline) > tail + 20 ? `<path class="ahead" stroke-width="${2 * px}" d="M${tail + 14 * px} ${MID} L${x(deadline)} ${MID}"/>` : '';
   const tip = ended
     ? `<path class="trace flat" stroke-width="${3.5 * px}" pathLength="1" d="M${tail} ${MID} L${W} ${MID}"/><text class="gone" ${size} x="${Math.min(tail + 14 * px, W - 80 * px)}" y="${MID - 14 * px}">no signal</text>`
     : `<path class="spark" stroke-width="${4 * px}" pathLength="1" d="${d}"/><circle class="pen" cx="${tail}" cy="${MID}" r="${6 * px}"/>`;
-  const label = `${note ? `${note}. ` : ''}${all.length} check-ins recorded. ${ended ? 'The signal stopped and the letter opened.' : 'The signal is live.'}`;
-  put(host, `<svg class="${moved ? 'moved' : ''}${slow ? ' slow' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><path class="trace" stroke-width="${3 * px}" pathLength="1" d="${d}"/>${mark}${tip}${note ? `<text ${size} x="24" y="${46 * px}">${note}</text>` : ''}</svg>`);
+  const label = `${note ? `${note}. ` : ''}${all.length} ${all.length === 1 ? 'check-in' : 'check-ins'} recorded. ${ended ? 'The signal stopped and the letter opened.' : 'The signal is live.'}`;
+  put(host, `<svg class="${moved ? 'moved' : ''}${slow ? ' slow' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><path class="trace" stroke-width="${3 * px}" pathLength="1" d="${d}"/>${ahead}${mark}${tip}${note ? `<text ${size} x="24" y="${46 * px}">${note}</text>` : ''}</svg>`);
 }
 
 // The recipient's line: a quiet line while the letter is sealed, a red one when it is open.
@@ -97,5 +99,6 @@ export async function systemLine(el) {
     const chain = s.chain.ok ? `Testnet block ${s.chain.height}` : 'Chain sync paused, every letter stays closed';
     const ai = { available: 'AI available', unavailable: 'AI unavailable, vault stays armed', unknown: 'Checking AI' }[s.ai];
     el.textContent = `${chain}. ${ai}.`;
-  } catch { el.textContent = 'Server unreachable. Letters stay closed while it is down.'; }
+    el.classList.toggle('live', s.chain.ok);
+  } catch { el.classList.remove('live'); el.textContent = 'Server unreachable. Letters stay closed while it is down.'; }
 }

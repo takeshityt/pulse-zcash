@@ -25,7 +25,7 @@
 <a class="button wallet" id="ok-wallet">Open in wallet</a>
 <p class="muted small">No luck with that? Copy the memo and the address, and send <span id="price"></span>.</p>
 <label>Memo <textarea class="memo" id="ok-memo" readonly></textarea></label>
-<div class="row"><button id="copy-memo">Copy the memo</button><button class="quiet" id="copy-address">Copy the address</button></div>
+<div class="row"><button id="copy-memo" class="second">Copy the memo</button><button class="quiet" id="copy-address">Copy the address</button></div>
 </div>
 <div class="qr pay-qr" id="ok-qr"></div>
 </section>
@@ -51,7 +51,7 @@
 <p class="muted">Our server also sees the right side. <a id="w-link" target="_blank" rel="noopener noreferrer">Compare on a public testnet explorer</a>. Opening it tells that site which transaction interests you.</p>
 </section>
 <section id="money" hidden class="later"><h2>What this vault earned and cost</h2>
-<dl><dt>Received</dt><dd id="received"></dd><dt>Overpay AI cost</dt><dd id="cost"></dd></dl></section>
+<div class="sides"><div class="box"><p class="figure" id="received"></p><p class="muted small" id="received-usd"></p></div><div class="box"><p class="figure" id="cost"></p><p class="muted small">Paid to Overpay for AI checks</p></div></div></section>
 </main>
 </body>
 </html>

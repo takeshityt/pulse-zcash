@@ -1,6 +1,7 @@
 // A second testnet wallet that plays the owner, for real check-ins without a phone wallet.
 // Its seed is separate (OWNER_SEED in .env) and is never printed.
 //   node --env-file=.env scripts/owner-wallet.js init             create it once
+//   node --env-file=.env scripts/owner-wallet.js balance          both wallets, after a full rescan
 //   node --env-file=.env scripts/owner-wallet.js fund             program wallet -> owner wallet, 0.005 TAZ
 //   node --env-file=.env scripts/owner-wallet.js checkin <name>   owner wallet -> vault in data/<name>.json, 0.001 TAZ
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -50,6 +51,15 @@ if (command === 'init') {
   writeFileSync(FILE, JSON.stringify({ birthdayHeight, address }, null, 2));
   await opened.close();
   console.log('owner wallet created:', address);
+} else if (command === 'balance') {
+  const owner = { seed: process.env.OWNER_SEED, birthdayHeight: JSON.parse(readFileSync(FILE, 'utf8')).birthdayHeight };
+  await Promise.all([['program', {}], ['owner', owner]].map(async ([label, options]) => {
+    const opened = await openWallet(options);
+    const { target, targetReached } = await opened.wallet.sync();
+    const b = (await opened.wallet.getBalance({ accountId: opened.accountId })).amounts?.ironwood;
+    console.log(label, `synced to ${target?.height}, complete: ${targetReached}, total ${Number(b?.total ?? 0n) / 1e8} TAZ, spendable ${Number(b?.spendable ?? 0n) / 1e8} TAZ`);
+    await opened.close();
+  }));
 } else if (command === 'fund') {
   const opened = await openWallet();
   await pay(opened, { to: JSON.parse(readFileSync(FILE, 'utf8')).address, zat: 500_000n });
@@ -63,5 +73,5 @@ if (command === 'init') {
   const opened = await openWallet({ seed: process.env.OWNER_SEED, birthdayHeight: JSON.parse(readFileSync(FILE, 'utf8')).birthdayHeight });
   await pay(opened, { to: view.address, zat: BigInt(view.priceZat), memo });
   await opened.close();
-} else throw new Error('Use: init, fund or checkin <name>');
+} else throw new Error('Use: init, balance, fund or checkin <name>');
 process.exit(0);

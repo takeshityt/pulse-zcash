@@ -6,6 +6,7 @@ const ownerSecret = fragment();
 const id = vaultId();
 let view = null;
 let shownCounter = null;
+let shownBeats = null;
 
 const memoFor = (action, phrase) => buildMemo({ ownerSecret, vaultId: id, action, counter: view.nextCounter, phrase });
 // The same ZIP 321 request as a QR code (desktop) and as a link that opens the wallet (phone).
@@ -55,6 +56,13 @@ async function render() {
   text('headline', headline); text('detail', detail);
   $('headline').className = { armed: view.beats.length ? 'alive' : '', grace: 'alarm', released: 'alarm' }[view.state] ?? '';
   tickCount();
+  // A check-in that arrives while the page is open lights up the countdown once.
+  if (shownBeats !== null && view.beats.length > shownBeats) {
+    $('count').classList.remove('fresh');
+    void $('count').offsetWidth; // restarts the animation
+    $('count').classList.add('fresh');
+  }
+  shownBeats = view.beats.length;
   const active = view.state === 'armed' || view.state === 'grace';
   show('live', active); show('notice', active && view.notice === 'phrase_not_recognised');
   show('money', active || view.state === 'released');
@@ -71,8 +79,9 @@ async function render() {
   drawEcg($('ecg'), { start: view.createdAt, beats: view.beats, deadline: view.deadline, now: Date.now(), end: view.state === 'released' ? view.deadline : null });
   text('shortfall', `Your last payment was ${taz(view.shortfallZat)} short. It still counted as a sign of life.`);
   // Demo rate only: TAZ has no value.
-  text('received', `${taz(view.receivedZat)} (about $${((view.receivedZat / 1e8) * 50).toFixed(4)} at a demo rate of $50; TAZ has no value)`);
-  text('cost', `$${view.aiCostUsd.toFixed(6)}`);
+  text('received', taz(view.receivedZat));
+  text('received-usd', `Received from check-ins. About $${((view.receivedZat / 1e8) * 50).toFixed(2)} at a demo rate of $50. Testnet TAZ has no value.`);
+  text('cost', `$${view.aiCostUsd.toFixed(view.aiCostUsd ? 6 : 2)}`);
   await renderPanel(active);
   if (active && shownCounter !== view.nextCounter) {
     shownCounter = view.nextCounter;
