@@ -88,7 +88,7 @@ The injection tests check our handling, with simulated model answers. They do no
 
 ## 4. Installation
 
-- **Prerequisites:** Node.js 22 (developed with 22.24), internet access. No Rust and no build step.
+- **Prerequisites:** Node.js 22.23.4 or newer in version 22 (developed with 22.24), or 24.22.1 or newer in version 24. Older releases get a security warning from the Zcash library. Internet access. No Rust and no build step.
 - **Dependencies:** `@zcashlabs/zcash.js`, `@scure/bip39`, `qrcode`, `shamir-secret-sharing`, `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono` (font files), `patch-package`.
 
 ```sh
@@ -112,9 +112,29 @@ This also applies `patches/`: SDK 2.0.1 does not list light server protocol `v0.
    npm start
    ```
 
-Optional: `npm run demo`, in a second terminal, creates three fictional vaults: one armed, one that opens after real silence, and one with three cards. It takes 6 to 10 minutes because it waits for the real deadline. The links are written to `data/demo-links.html`.
+Optional: `npm run demo`, in a second terminal, creates three fictional vaults: one armed, one that opens after real silence, and one with three cards. It takes 6 to 10 minutes because it waits for the real deadline. The links are written to `data/demo-links.html`. If the server runs on another port, name it: `BASE=http://localhost:3100 npm run demo`.
 
-Optional: no testnet wallet at hand? `scripts/owner-wallet.js` creates a second wallet that plays the owner and sends real check-ins. The program wallet needs some TAZ first. The commands are at the top of the file.
+### Send your own check-in
+
+No testnet wallet is needed: a script plays the owner. Keep the server running and use a second terminal.
+
+1. Create the owner wallet. The command prints its testnet address; the seed is added to `.env` and is never printed.
+   ```sh
+   node --env-file=.env scripts/owner-wallet.js init
+   ```
+2. Paste that address into the public faucet https://faucet.testnet.valargroup.dev and request TAZ. It is a third-party service with one payout per IP address every 24 hours. We have not tested a payout to this script's address, because our network had already used its daily limit. TAZ from any other testnet wallet works too. A check-in costs 0.001 TAZ plus a small network fee.
+3. Create a fictional vault named `mine`: 30 minutes between check-ins, open after 1 missed check-in, 5 minutes of extra wait. Then look at its deadline.
+   ```sh
+   node scripts/demo-vault.js mine 30 1 5
+   node scripts/open-vault.js mine
+   ```
+4. Send the check-in. The command waits until the faucet coins can be spent, pays, and prints the transaction id and block.
+   ```sh
+   node --env-file=.env scripts/owner-wallet.js checkin mine
+   ```
+5. Look again: `node scripts/open-vault.js mine` shows a later deadline and one check-in. The card is still refused, because the owner is alive.
+
+On another port, add `BASE=http://localhost:3100` to the commands in steps 3 and 5, and `PORT=3100` to step 4.
 
 Optional: `npm run start:phone` also serves the pages over HTTPS to phones on the same Wi-Fi, with a self-signed certificate. Use it only on a network you trust.
 
@@ -155,6 +175,7 @@ Read these first.
 - **The AI often misses a vague alarm.** With the rule "If I mention rain", three phrases that name rain were recognised in 30 of 30 real calls, but "it has been pouring outside since morning" only in 7 of 17. A missed alarm does not release the letter. Use the plain word from your rule.
 - **Press drafts can be wrong.** In our first real run the Kazakh draft distorted the opening of the letter and left out the request to publish. A person must check every draft.
 - Overpay was unavailable to us for most of December 20. It can happen again.
+- A payment below the price still counts as a check-in, because it is a sign of life. The owner page shows the shortfall, but nothing enforces the full price.
 - Our real check-ins and cancels were sent between two wallets that we both own.
 - **If the AI is unavailable, a duress phrase cannot release the letter.** The vault stays closed, deletes nothing and retries until the AI answers. While that cancel is pending, silence does not release the letter either.
 - A wrong AI answer on a duress phrase cannot be undone.

@@ -162,3 +162,15 @@ The availability probe repeats every 2 minutes while the server runs. Rows are a
 | 2026-12-20T15:46:51.390Z | availability probe | 54384373-52eb-4756-b157-3f3a2ed84777 | deepseek/deepseek-chat | 0.000007 | 3647 |
 | 2026-12-20T15:48:45.751Z | availability probe | e950ff73-cbb9-4e71-b5c3-ffa0e9f36a42 | anthropic/claude-haiku-4.5 | 0.000046 | 2303 |
 | 2026-12-20T15:48:46.603Z | duress check | 93b37585-88e1-430e-a148-deb9314470d4 | anthropic/claude-haiku-4.5 | 0.000197 | 2116 |
+| 2026-12-20T15:50:45.948Z | availability probe | c36094e3-8402-47b3-af89-651b82832a89 | anthropic/claude-haiku-4.5 | 0.000046 | 2497 |
+| 2026-12-20T15:52:46.821Z | availability probe | a00f3059-ccee-486d-aff6-a3bda9b02d84 | anthropic/claude-haiku-4.5 | 0.000046 | 3368 |
+| 2026-12-20T15:54:45.631Z | availability probe | 76f313a4-637d-436b-b900-98713d8a7674 | anthropic/claude-haiku-4.5 | 0.000046 | 2178 |
+| 2026-12-20T15:56:47.365Z | availability probe | 73c519df-73ef-4d48-8750-94605f4adafc | anthropic/claude-haiku-4.5 | 0.000046 | 3910 |
+| 2026-12-20T15:58:45.265Z | availability probe | 7e7be7de-988d-49c4-a803-a85aac2f4b33 | anthropic/claude-haiku-4.5 | 0.000046 | 1809 |
+| 2026-12-20T16:00:46.116Z | availability probe | 86891e25-5c50-4d0f-9736-2ca1802c0dda | anthropic/claude-haiku-4.5 | 0.000046 | 2660 |
+| 2026-12-20T16:02:45.464Z | availability probe | aef0c05d-8ed6-4a35-9775-8e730cc5ac2b | anthropic/claude-haiku-4.5 | 0.000046 | 2007 |
+| 2026-12-20T16:04:59.095Z | availability probe | ed92b8aa-d1d9-4c21-8f0e-7887517df437 | deepseek/deepseek-chat | 0.000007 | 5371 |
+| 2026-12-20T16:06:46.753Z | availability probe | 86977b74-ce5b-4b6a-b4e8-b419da788107 | anthropic/claude-haiku-4.5 | 0.000046 | 3293 |
+| 2026-12-20T16:08:45.651Z | availability probe | bbadda24-94a4-49c3-a180-f3f9d0fb16c8 | anthropic/claude-haiku-4.5 | 0.000046 | 2189 |
+| 2026-12-20T16:10:46.233Z | availability probe | 9478967b-e048-4bf0-894c-491d68ca3985 | anthropic/claude-haiku-4.5 | 0.000046 | 2767 |
+| 2026-12-20T16:12:46.091Z | availability probe | b6ad56f8-1b95-47a0-841f-212733175e2c | anthropic/claude-haiku-4.5 | 0.000046 | 2627 |
