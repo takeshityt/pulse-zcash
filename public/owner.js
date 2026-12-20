@@ -62,7 +62,7 @@ function renderFacts() {
   text('last', beats.length ? when(beats.at(-1).at) : 'None yet');
   text('next', view.state === 'armed' ? when(view.deadline) : `Was due ${when(view.deadline)}`);
   text('n-beats', String(beats.length));
-  text('r-miss', `Check in every ${duration(view.intervalMs)}, ${view.missed} missed allowed`);
+  text('r-miss', `Check in every ${duration(view.intervalMs)}. Open after this many missed check-ins: ${view.missed}`);
   text('r-wait', `Extra wait: ${duration(view.graceMs)}`);
   $('beats').replaceChildren(...beats.slice(-6).reverse().map((b) => {
     const row = document.createElement('tr');

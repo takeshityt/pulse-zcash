@@ -86,3 +86,15 @@ test('the owner page renders a cancelled vault, which has no beats', async () =>
   const before = js.slice(start, js.indexOf('drawLine(', start)); // runs for every state
   assert.ok(!/view\.beats\.length/.test(before));
 });
+
+test('the missed check-ins label says when the letter opens: 1 means after the first miss', async () => {
+  const { readFileSync } = await import('node:fs');
+  const page = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url), 'utf8');
+  for (const name of ['create.html', 'owner.js']) {
+    assert.match(page(name), /Open after this many missed check-ins/);
+    assert.doesNotMatch(page(name), /missed (check-ins )?allowed/i);
+  }
+  const { v } = await makeVault(openStore());
+  assert.equal(v.missed, 1);
+  assert.equal(v.deadline - v.createdAt, v.intervalMs);
+});
