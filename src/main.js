@@ -1,4 +1,5 @@
 import { mkdirSync } from 'node:fs';
+import { aiStatus, probeAi } from './ai.js';
 import { processPass } from './engine.js';
 import { createApp } from './server.js';
 import { openStore } from './store.js';
@@ -14,6 +15,10 @@ const port = Number(process.env.PORT ?? 3000);
 createApp({ store, issueAddress: () => nextAddress(opened), chain: () => chain })
   .listen(port, '127.0.0.1', () => console.log(`Pulse (testnet) on http://localhost:${port}`));
 
+const probe = () => probeAi().catch(() => {});
+probe();
+setInterval(probe, 2 * 60_000);
+
 for (;;) {
   try {
     const status = await opened.wallet.sync();
@@ -22,7 +27,7 @@ for (;;) {
     if (height !== chain.height) chain = { ok: true, height, tipTime: await blockTime(opened.light, height) };
     chain = { ...chain, ok: true };
     const payments = (await listPayments(opened)).map((p) => ({ ...p, value: Number(p.value), paidAt: p.blockTime * 1000 }));
-    await processPass(store, { payments, sync: chain });
+    await processPass(store, { payments, sync: chain, aiUp: aiStatus.state === 'available' });
   } catch (error) {
     chain = { ...chain, ok: false };
     console.error('sync paused, vaults stay closed:', error.code ?? error.name);

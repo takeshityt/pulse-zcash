@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse: a letter that opens when you go silent</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/create.js"></script>
+</head>
+<body>
+<header class="top"><a href="/">Pulse</a><span class="muted" id="system" role="status">Checking the chain</span></header>
+<div class="strip" id="ecg"></div>
+<main>
+<section class="intro" id="intro">
+<h1>When your heartbeat stops, your letter opens.</h1>
+<p>Check in with small shielded Zcash payments. Nobody can see them, and nobody can see when they stop. Testnet prototype: do not rely on it in real danger.</p>
+</section>
+<form id="form">
+<label>Your letter <small>Encrypted in this browser. The server never receives the text.</small>
+<textarea id="letter" required maxlength="8000" placeholder="If you are reading this, I have not checked in."></textarea></label>
+<fieldset>
+<label>Check in every, minutes <input id="interval" type="number" min="5" max="500000" value="10" required></label>
+<label>Missed check-ins allowed <input id="missed" type="number" min="1" max="100" value="1" required></label>
+<label>Extra wait, minutes <input id="grace" type="number" min="1" max="500000" value="2" required></label>
+</fieldset>
+<label>Cancel phrase <small>Typed exactly, it deletes the letter. The server keeps only a hash.</small>
+<input id="phrase" required maxlength="100" autocomplete="off"></label>
+<label>Secret alarm <small>If someone forces you to cancel, a phrase that fits this rule releases the letter instead. The server can read this rule and sends it to an AI model.</small>
+<input id="rule" required maxlength="500" autocomplete="off" placeholder="If I mention rain, I am being forced."></label>
+<button id="submit">Seal the letter</button>
+<p class="alarm" id="error" role="alert" hidden></p>
+</form>
+<section id="done" class="state" hidden>
+<h1>The letter is sealed.</h1>
+<p>Do both steps now. Neither link can be recovered after you leave this page.</p>
+<div class="split">
+<div>
+<h2>Give this card to your recipient</h2>
+<p>Print it. It holds half of the key, which the server never sees.</p>
+<div class="card"><h2>A sealed letter for you</h2><div class="qr" id="card-qr"></div><p>Scan this code to check the letter. It opens only after its owner goes silent. Keep the card private.</p></div>
+<div class="row"><button id="print">Print the card</button><button class="quiet" id="copy-card">Copy the card link</button></div>
+</div>
+<div>
+<h2>Keep your owner page private</h2>
+<p>You check in and cancel from there. Anyone with the link can do the same, so save it like a password.</p>
+<div class="row"><a class="button" id="owner-link">Open my owner page</a><button class="quiet" id="copy-owner">Copy the owner link</button></div>
+</div>
+</div>
+</section>
+</main>
+</body>
+</html>

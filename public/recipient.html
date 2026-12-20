@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse: a sealed letter for you</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/recipient.js"></script>
+</head>
+<body>
+<header class="top"><a href="/">Pulse</a><span class="muted" id="system" role="status">Checking the chain</span></header>
+<main>
+<section class="state" aria-live="polite"><h1 id="headline">Checking the letter</h1><p id="detail"></p></section>
+<section id="opened" hidden>
+<p class="letter" id="letter"></p>
+<div class="later">
+<h2>Draft a press statement</h2>
+<p>This sends the full text of the letter to our server, to Overpay and to the AI model provider. Until you agree, the text stays in this browser. We keep no copy.</p>
+<form id="press"><label class="check"><input type="checkbox" id="consent" required><span>I agree to send the letter text</span></label>
+<button id="draft">Draft in English, Russian and Kazakh</button></form>
+<p class="notice" id="press-error" role="alert" hidden></p>
+<div id="drafts"></div>
+</div>
+</section>
+</main>
+</body>
+</html>

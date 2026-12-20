@@ -7,7 +7,14 @@ import { infer } from './overpay.js';
 export const MODELS = ['anthropic/claude-haiku-4.5', 'deepseek/deepseek-chat', 'mistralai/mistral-large-2512', 'meta-llama/llama-3.3-70b-instruct'];
 const PROOF = new URL('../docs/OVERPAY_PROOF.md', import.meta.url);
 
-export const aiStatus = { state: 'unknown', lastOkAt: null, lastError: null };
+// Set only by the periodic probe, never by a vault's own call: otherwise the status line
+// on the owner page would reveal that a cancel phrase was sent to the AI.
+export const aiStatus = { state: 'unknown' };
+export async function probeAi(call = aiCall) {
+  const r = await call({ purpose: 'availability probe', maxTokens: 16, messages: [{ role: 'user', content: 'Answer one word: READY' }] });
+  aiStatus.state = r.ok ? 'available' : 'unavailable';
+  return r.ok;
+}
 
 // Order ids, model and cost only: never prompts, phrases or answers.
 export function recordProof({ purpose, orderId, model, costUsd, ms }, file = PROOF) {
@@ -34,12 +41,10 @@ export async function aiCall({
       const a = await inferImpl({ messages, model, maxTokens, authorizationCents: 10 });
       onSuccess({ purpose, ...a });
       const value = parse(a.text);
-      Object.assign(aiStatus, { state: 'available', lastOkAt: Date.now(), lastError: null });
       return { ok: true, value, costUsd: a.costUsd, model: a.model, orderId: a.orderId };
     } catch (error) {
       reason = error.message;
     }
   }
-  Object.assign(aiStatus, { state: 'unavailable', lastError: reason });
   return { ok: false, reason };
 }

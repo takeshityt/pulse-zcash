@@ -37,7 +37,7 @@ export function newVault(input, { address, now, minIntervalMs = MIN_INTERVAL_MS 
   });
 }
 
-async function handlePayment(store, payment, { now, classify }) {
+async function handlePayment(store, payment, { now, classify, aiUp }) {
   const memo = parseMemo(payment.memo);
   const vault = memo && store.get(memo.vaultId);
   if (!vault || !isActive(vault)) return;
@@ -62,7 +62,9 @@ async function handlePayment(store, payment, { now, classify }) {
   const done = (status) => ({ ...recordPayment(pending, payment, memo.counter), cancel: { ...cancel, status } });
 
   if (safeEqual(hashPhrase(memo.phrase, vault.cancelPhrase.salt).hash, vault.cancelPhrase.hash)) {
-    store.put(cancelVault(done('closed'), now()));
+    // While the AI is down a duress cancel waits, so an exact cancel must look the same.
+    const closed = cancelVault(done('closed'), now());
+    store.put(aiUp ? closed : { ...closed, cancel: { ...closed.cancel, masked: true } });
     return;
   }
   const answer = await classify({ rule: vault.duressRule, phrase: normal(memo.phrase) });
@@ -76,9 +78,10 @@ async function handlePayment(store, payment, { now, classify }) {
 }
 
 // One pass. sync: { ok, tipTime }. payments must come from the same sync.
-export async function processPass(store, { payments, sync, now = Date.now, classify = classifyPhrase }) {
-  if (sync.ok) for (const p of payments) await handlePayment(store, p, { now, classify });
+export async function processPass(store, { payments, sync, now = Date.now, classify = classifyPhrase, aiUp = true }) {
+  if (sync.ok) for (const p of payments) await handlePayment(store, p, { now, classify, aiUp });
   for (const v of store.all()) {
+    if (aiUp && v.cancel?.masked) { store.put({ ...v, cancel: { ...v.cancel, masked: false } }); continue; }
     const next = tick(v, { now: now(), sync });
     if (next !== v) store.put(next);
   }
@@ -88,10 +91,10 @@ export async function processPass(store, { payments, sync, now = Date.now, class
 // because someone may be watching the owner.
 export function ownerView(v, now) {
   const c = v.cancel;
-  if (c && (c.status === 'processing' || now < c.receivedAt + CANCEL_MIN_MS)) return { id: v.id, state: 'processing' };
+  if (c && (c.status === 'processing' || c.masked || now < c.receivedAt + CANCEL_MIN_MS)) return { id: v.id, state: 'processing' };
   if (c?.status === 'closed') return { id: v.id, state: 'cancelled' };
   return {
-    id: v.id, state: v.state, address: v.address, deadline: v.deadline, graceMs: v.graceMs, intervalMs: v.intervalMs,
+    id: v.id, state: v.state, address: v.address, createdAt: v.createdAt, closedAt: v.closedAt ?? null, deadline: v.deadline, graceMs: v.graceMs, intervalMs: v.intervalMs,
     missed: v.missed, nextCounter: v.lastCounter + 1, priceZat: v.priceZat, receivedZat: v.receivedZat,
     shortfallZat: v.shortfallZat, aiCostUsd: v.aiCostUsd, beats: v.beats,
     notice: c?.status === 'unrecognised' ? 'phrase_not_recognised' : null,

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse: your heartbeat</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/owner.js"></script>
+</head>
+<body>
+<header class="top"><a href="/">Pulse</a><span class="muted" id="system" role="status">Checking the chain</span></header>
+<div class="strip" id="ecg"></div>
+<main>
+<section class="state" aria-live="polite"><h1 id="headline">Loading your vault</h1><p id="detail"></p></section>
+<p class="notice" id="notice" hidden>That phrase was not recognised. Nothing changed and the vault is still armed.</p>
+<p class="notice" id="shortfall" hidden></p>
+<div id="live" hidden>
+<div class="split">
+<section>
+<h2>Check in</h2>
+<p>Scan with a testnet wallet, or copy the address and the memo. Each memo works once.</p>
+<div class="qr" id="ok-qr"></div>
+<label>Memo <textarea class="memo" id="ok-memo" readonly></textarea></label>
+<div class="row"><button id="copy-memo">Copy the memo</button><button class="quiet" id="copy-address">Copy the address</button></div>
+</section>
+<section>
+<h2>Cancel</h2>
+<p>Type your cancel phrase. It travels only inside the shielded payment.</p>
+<form id="cancel"><label>Phrase <input id="phrase" maxlength="100" autocomplete="off" required></label><button class="quiet">Prepare the cancel payment</button></form>
+<div id="cancel-out" hidden><div class="qr" id="cancel-qr"></div><label>Memo <textarea class="memo" id="cancel-memo" readonly></textarea></label><div class="row"><button id="copy-cancel">Copy the memo</button></div></div>
+</section>
+</div>
+</div>
+<section id="money" hidden class="later"><h2>What this vault earned and cost</h2>
+<dl><dt>Received</dt><dd id="received"></dd><dt>Overpay AI cost</dt><dd id="cost"></dd></dl></section>
+</main>
+</body>
+</html>
