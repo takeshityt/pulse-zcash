@@ -9,3 +9,8 @@ Anything not built stays here.
 
 ## Will not build
 Mainnet, accounts, notifications, custody of real funds, trustless release.
+
+## Later
+- **Wallet-signature recovery.** Regain a lost owner page by proving control of the wallet that paid.
+- **Mobile app.** Check-in reminders and one-tap payments.
+- **Hosting.** A public instance with a real certificate and monitoring.

@@ -1,21 +1,132 @@
 # Pulse
 
-A heartbeat only you can send and nobody can see. When it stops, your letter opens.
+**A heartbeat only you can send and nobody can see. When it stops, your letter opens.**
 
 Zcash Build Weekend. Category I: Payments, Finance & Commerce. Challenge: Overpay "Open for Business".
 
-**Testnet prototype. Do not rely on it in real danger.**
+> Testnet prototype. Do not rely on it in real danger.
+
+## 1. Team
+
+- Name: TODO
+- Role: TODO
+
+## 2. Project Description
+
+**What problem does it solve?** A dead man's switch delivers a message when its owner stops checking in. The idea is old. The problem is that check-ins leave a trace: on a public chain anyone can see the schedule, and the day a person went silent.
+
+**Who is it for?** People who need one message delivered if they cannot deliver it themselves, such as a journalist with sensitive work or a person leaving instructions to family.
+
+**How does it work?**
+1. The owner writes a letter. The browser encrypts it with a random key and splits the key into two halves.
+2. Half A goes on a printed QR card for the recipient. Half B and the encrypted letter go to the server. Neither half alone reveals anything about the key.
+3. The owner checks in with small shielded payments whose memo holds a one-time code.
+4. After missed check-ins and a grace period, the server gives half B to whoever proves they hold the card. The letter opens in the recipient's browser.
+5. A cancel phrase deletes the letter. A phrase that fits the owner's secret alarm rule releases it instead, while the owner's screen looks the same.
+
+**What is paid for, and where is the AI?** Each check-in is a payment for the service. Overpay's inference API compares an unrecognised cancel phrase with the alarm rule, and drafts a press statement in three languages after the recipient agrees.
+
+## 3. Zcash Integration
+
+- **Use:** every check-in and cancel is a shielded payment with an encrypted memo. Replace ZEC with a transparent currency and the product loses its purpose: the schedule becomes public.
+- **Tools:** `@zcashlabs/zcash.js` 2.0.1 (light client and wallet), the public light server `testnet.zec.rocks`, ZIP 321 payment requests, Ironwood-only unified addresses.
+- **Network:** testnet only. The app refuses to start on another network.
+
+Who can see what:
+
+| | Owner | Recipient | Our server | Overpay and the model provider | Public chain |
+|---|---|---|---|---|---|
+| Letter text | Yes | After release | Only if the recipient agrees to a press draft; kept in memory | Only if the recipient agrees to a press draft | No |
+| Key half A | Once, when making the card | Yes | No | No | No |
+| Key half B | Once, in the browser | After release | Yes | No | No |
+| Check-in times | Yes | No | Yes | No | Not linked to a person or a vault |
+| Amount and memo | Yes | No | Yes | Cancel phrase only, when it is not exact | No |
+| Secret alarm rule | Yes | No | Yes | Yes, with an unrecognised cancel phrase | No |
+| That a shielded transaction exists, its block, time and size | Yes | Yes | Yes | Yes | Yes |
+
+The light server and any network observer can also see our server's connections. Anyone who opens a page shows their IP address to our server.
+
+## 4. Installation
+
+- **Prerequisites:** Node.js 22 (developed with 22.24), internet access. No Rust and no build step.
+- **Dependencies:** `@zcashlabs/zcash.js`, `@scure/bip39`, `qrcode`, `patch-package`.
+
+```sh
+npm ci
+```
+
+This also applies `patches/`: SDK 2.0.1 does not list light server protocol `v0.7.0`, which the testnet server reports. The patch adds that one value.
+
+## 5. Running the Project
+
+1. Create `.env` with an Overpay developer key. Without it everything works except the AI features.
+   ```
+   OVERPAY_TOKEN=your-key
+   ```
+2. Create the testnet wallet once. The seed is added to `.env` and is never printed.
+   ```sh
+   npm run init
+   ```
+3. Start the server and open http://localhost:3000
+   ```sh
+   npm start
+   ```
+
+Optional: `npm run start:phone` also serves the pages over HTTPS to phones on the same Wi-Fi, with a self-signed certificate. Use it only on a network you trust.
+
+Keep `.env` and `data/` private. They hold the wallet seed and the vault records.
+
+## 6. Testing
+
+```sh
+npm test
+```
+
+The tests use an injected clock, simulated payments and simulated AI answers. They need no network, no funds and no key.
+
+| Do | See |
+|---|---|
+| `npm test` | All tests pass |
+| Seal a letter on the home page with a 5 minute interval and a 1 minute extra wait | A card for the recipient and an owner page |
+| Open the card link at once | "This letter is sealed." |
+| Pay the request on the owner page from a testnet wallet | TODO after the real check-in: a new beat, and the deadline moves once |
+| Send nothing until the deadline and the extra wait pass | The owner page shows a flat line, and the card link opens the letter |
+| Change one character in the part after `#` of the card link | "There is no letter for this card." |
+| `npm run check:duress` | Four real Overpay answers with their cost, or an honest "AI unavailable" |
+
+Successful Overpay order ids are written to `docs/OVERPAY_PROOF.md`. If that file is missing, no call has succeeded yet.
 
 ## 7. Project Limitations
 
 Read these first.
 
-- The server decides when silence has happened. A dishonest or broken server can release half B early, or never.
+- **The server decides when silence has happened.** A dishonest or broken server can release half B early, or never.
 - Whoever holds both the card and half B can read the letter.
 - Cancelling removes the ciphertext and half B from our storage. It is not forensic erasure.
 - **If the AI is unavailable, a duress phrase cannot release the letter.** The vault stays closed, deletes nothing and retries until the AI answers. While that cancel is pending, silence does not release the letter either.
 - A wrong AI answer on a duress phrase cannot be undone.
-- The duress rule is stored readable on our server, and it is sent with the phrase to Overpay and the model provider. An exact cancel phrase never goes to the AI.
+- The secret alarm rule is stored readable on our server, and it is sent with the phrase to Overpay and the model provider. An exact cancel phrase never goes to the AI.
 - The cancel phrase reaches the server once when the vault is created; only a salted scrypt hash is stored. Later it travels inside a shielded memo, which the server can read.
 - If an AI check takes longer than 30 seconds while the AI is marked available, a careful observer could tell a duress cancel from an exact one by its duration.
 - The server holds the wallet seed and the check-in secrets, so it sees every check-in. The public chain does not.
+- Whoever has the owner link can check in or cancel. A lost owner link cannot be recovered.
+- An outage or a long gap between blocks delays a release. We chose a late letter over an early one.
+- The SDK wallet is kept in memory, so after a restart the server scans again from its first block.
+- This code has had no security review.
+
+## Roadmap
+
+Not built. Nothing here is claimed as working.
+
+- **F2. Proof of life:** the recipient sees "alive, last signal N min ago" and the world sees nothing. Needs one account per vault, because a full viewing key of a shared wallet would show every vault's payments.
+- **F3. Funds release:** on release, send TAZ to a shielded address chosen by the owner. Testnet only.
+- **F4. Threshold recipients:** any 2 of 3 cards open the letter, with a reviewed Shamir library.
+- **Wallet-signature recovery:** regain a lost owner page by proving control of the wallet that paid.
+- **Mobile app:** check-in reminders and one-tap payments.
+- **Hosting:** a public instance with a real certificate and monitoring.
+
+## What was built and what was reused
+
+- Built during Build Weekend: everything in `src/`, `public/`, `scripts/` and `test/`.
+- Reused: the packages listed under Installation, under their own licences. The patch to `@zcashlabs/zcash.js` (MIT) is in `patches/`.
+- AI-generated code: most of the code, tests and documentation was written by Claude Code under the direction of the team, and checked with the tests and the real testnet runs described above.
