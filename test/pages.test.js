@@ -21,8 +21,8 @@ test('pages and scripts are served, other files are not', async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const get = async (p) => fetch(`http://127.0.0.1:${server.address().port}${p}`);
   try {
-    for (const p of ['/', `/o/${'a'.repeat(16)}`, `/r/${'a'.repeat(16)}`, '/qrcode.js', '/ui.js', '/style.css', '/serif-cyrillic-ext.woff2']) assert.equal((await get(p)).status, 200, p);
-    for (const p of ['/.env', '/../.env', '/%2e%2e/.env', '/data/vaults.json', '/serif-x.woff2', '/server.js']) assert.equal((await get(p)).status, 404, p);
+    for (const p of ['/', `/o/${'a'.repeat(16)}`, `/r/${'a'.repeat(16)}`, '/qrcode.js', '/ui.js', '/style.css', '/font-inter-cyrillic-ext.woff2', '/assets/seal.png', '/assets/envelope-sealed.png', '/font-jetbrains-mono-latin.woff2']) assert.equal((await get(p)).status, 200, p);
+    for (const p of ['/.env', '/../.env', '/%2e%2e/.env', '/data/vaults.json', '/font-x-latin.woff2', '/server.js']) assert.equal((await get(p)).status, 404, p);
     assert.equal((await get('/')).headers.get('referrer-policy'), 'no-referrer');
   } finally { server.close(); }
 });

@@ -74,12 +74,13 @@ THE SOFTWARE.
 
 By Privy. Used for the optional 2-of-3 recipient cards. Served without changes, except that one import path is rewritten for the browser. Licence text: `node_modules/shamir-secret-sharing/LICENSE` after installation, or https://www.apache.org/licenses/LICENSE-2.0
 
-### Source Serif 4, by @fontsource-variable/source-serif-4 5.3.2 (OFL-1.1)
+### Inter, by @fontsource-variable/inter 5.3.2, and JetBrains Mono, by @fontsource-variable/jetbrains-mono 5.3.1 (both OFL-1.1)
 
-The font for headings and letters. Served from our own server, unchanged.
+The fonts of the interface. Served from our own server, unchanged. Both use the licence text below.
 
 ```
-Google Inc.
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

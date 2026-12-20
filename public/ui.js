@@ -14,11 +14,25 @@ export function when(ms) {
   const d = new Date(ms);
   return d.toDateString() === new Date().toDateString() ? clock(ms) : `${d.toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric' })}, ${clock(ms)}`;
 }
+// Days, hours, minutes, seconds.
 export function countdown(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
-  const two = (n) => String(n).padStart(2, '0');
-  const days = Math.floor(s / 86400);
-  return `${days ? `${days} d ` : ''}${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+  return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0'));
+}
+export function duration(ms) {
+  const min = Math.round(ms / 60_000);
+  for (const [size, name] of [[1440, 'day'], [60, 'hour']]) if (min >= size && min % size === 0) return `${min / size} ${name}${min === size ? '' : 's'}`;
+  return `${min} minute${min === 1 ? '' : 's'}`;
+}
+// Sidebar buttons scroll instead of using links: a link would replace the secret after # in the address.
+export function sidebar() {
+  for (const b of document.querySelectorAll('[data-go]')) {
+    b.onclick = () => {
+      const target = $(b.dataset.go);
+      (target.hidden ? $('top') : target).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      for (const other of document.querySelectorAll('[data-go]')) other.classList.toggle('on', other === b);
+    };
+  }
 }
 // ZIP 321 payment request: the memo is base64url without padding.
 export function paymentUri({ address, zat, memo }) {
@@ -99,6 +113,7 @@ export async function systemLine(el) {
     const chain = s.chain.ok ? `Testnet block ${s.chain.height}` : 'Chain sync paused, every letter stays closed';
     const ai = { available: 'AI available', unavailable: 'AI unavailable, vault stays armed', unknown: 'Checking AI' }[s.ai];
     el.textContent = `${chain}. ${ai}.`;
-    el.classList.toggle('live', s.chain.ok);
-  } catch { el.classList.remove('live'); el.textContent = 'Server unreachable. Letters stay closed while it is down.'; }
+    document.body.classList.toggle('synced', s.chain.ok);
+    return s;
+  } catch { document.body.classList.remove('synced'); el.textContent = 'Server unreachable. Letters stay closed while it is down.'; return null; }
 }

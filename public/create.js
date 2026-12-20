@@ -11,15 +11,20 @@ const NOISE = 'x7Qa9ZkR2mVt4LpW8sHc3NfY6dJb';
 const scramble = (open) => [...SAMPLE].map((c, i) => (i < open || c === ' ' ? c : NOISE[(i * i * 5 + i * 3 + open) % NOISE.length])).join('');
 const FLAT_AT_MS = 5000; // the same moment as the .slow animation in style.css
 let timers = [];
+function stopped() {
+  $('demo').classList.add('stopped');
+  text('demo-state', 'Signal lost'); text('demo-lock', 'The letter is open');
+}
 function playExample() {
   timers.forEach(clearInterval);
-  $('env').classList.remove('open');
+  $('demo').classList.remove('stopped');
+  text('demo-state', 'Pulse active'); text('demo-lock', 'Sealed letter');
   delete $('ecg').dataset.event;
-  drawEcg($('ecg'), { start: 0, now: 100, deadline: null, end: 60, beats: [6, 18, 30, 42, 54].map((at) => ({ at })), note: 'Example', slow: true });
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { $('env').classList.add('open'); text('sample', SAMPLE); return; }
+  drawEcg($('ecg'), { start: 0, now: 100, deadline: null, end: 78, beats: [8, 30, 52, 74].map((at) => ({ at })), slow: true });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stopped(); text('sample', SAMPLE); return; }
   text('sample', scramble(0));
   timers = [setTimeout(() => {
-    $('env').classList.add('open');
+    stopped();
     let open = 0;
     const step = setInterval(() => { open += 2; text('sample', scramble(open)); if (open >= SAMPLE.length) clearInterval(step); }, 35);
     timers.push(step);
@@ -62,7 +67,7 @@ $('form').onsubmit = async (event) => {
     const owner = `${location.origin}/o/${body.vaultId}#${ownerSecret}`;
     showCards((secrets ?? [halfA]).map(link));
     $('form').reset();
-    show('form', false); show('intro', false); show('why', false); show('done', true);
+    show('form', false); for (const id of ['intro', 'how', 'why', 'menu']) show(id, false); show('done', true);
     $('owner-qr').innerHTML = qrSvg(owner);
     $('owner-link').href = owner;
     $('owner-link').target = '_blank';

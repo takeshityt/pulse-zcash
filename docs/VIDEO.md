@@ -20,7 +20,7 @@ Aruzhan is a fictional journalist. The letter, the names and the phrases are inv
 ## Scenes
 
 ### 1. Opening, 0:00 to 0:10
-**Screen:** Home page. The green line beats, goes flat and red, the envelope opens. "Play the example again" repeats it.
+**Screen:** Home page. The green line beats, goes flat and red, the sample letter opens. "Play the example" repeats it.
 
 > A heartbeat only you can send.
 > When it stops, your letter opens.

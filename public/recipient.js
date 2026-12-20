@@ -1,13 +1,15 @@
 import { openLetter, recipientAuth } from '/crypto.js';
 import { combine } from '/shamir.js';
 import { cardKind, combineCards, parseCardLink } from '/shares.js';
-import { $, drawLine, fragment, post, show, systemLine, text, vaultId } from '/ui.js';
+import { $, drawLine, fragment, post, show, sidebar, systemLine, text, vaultId } from '/ui.js';
 
 let halfA = fragment(); // stays in this browser
 const id = vaultId();
 const mine = { vaultId: id, secret: halfA };
 const isShare = cardKind(halfA) === 'share';
 let letter = null;
+if (isShare) text('f-card', 'One of three');
+sidebar();
 let timer;
 // The line never shows the owner's real heartbeat: a card holder must not learn whether the owner is active.
 drawLine($('ecg'), false);
@@ -23,7 +25,7 @@ async function check() {
   }
   try {
     const { status, body } = await post(`/api/vaults/${id}/open`, { auth: await recipientAuth(halfA) });
-    if (status === 409) { text('headline', 'This letter is sealed.'); text('detail', 'It opens only after its owner goes silent. You can leave this page open or come back later.'); }
+    if (status === 409) { text('headline', 'This letter is sealed.'); text('detail', 'This page does not show whether the owner is active: that stays private. You can come back later.'); text('f-state', 'Sealed'); }
     else if (status === 200) {
       letter = await openLetter({ ...body, halfA });
       clearInterval(timer);
@@ -32,6 +34,8 @@ async function check() {
       text('letter', letter);
       drawLine($('ecg'), true);
       $('env').classList.add('open');
+      $('banner').classList.add('red');
+      text('f-state', 'Open');
       show('opened', true);
     } else if (isShare) {
       halfA = mine.secret;
@@ -40,7 +44,7 @@ async function check() {
       show('combine', true);
       text('combine-error', 'These two cards do not open a letter. Check the second link. The letter may also have been cancelled.');
       show('combine-error', true);
-    } else { text('headline', 'There is no letter for this card.'); text('detail', 'It may have been cancelled, or the link is incomplete. Scan the code on the card again.'); }
+    } else { text('headline', 'There is no letter for this card.'); text('f-state', 'Not found'); text('detail', 'It may have been cancelled, or the link is incomplete. Scan the code on the card again.'); }
   } catch { if (letter === null) text('detail', 'Cannot check the letter right now. Trying again.'); }
 }
 
@@ -69,7 +73,7 @@ $('press').onsubmit = async (event) => {
     for (const [code, name] of [['en', 'English'], ['ru', 'Russian'], ['kk', 'Kazakh']]) {
       if (!body.statements[code]) { failed.push(name); continue; }
       const box = document.createElement('section');
-      box.className = 'draft paper';
+      box.className = 'draft sheet';
       const h = document.createElement('h2');
       h.textContent = name;
       const label = document.createElement('p');

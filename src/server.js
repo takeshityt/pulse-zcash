@@ -8,9 +8,9 @@ import { draftStatements } from './press.js';
 import { qrBundle } from './qr-bundle.js';
 
 const file = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url));
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2' };
-// Headings and letters. Served by us, so the pages make no outside request. Covers Latin, Russian and Kazakh.
-const font = (subset) => readFileSync(new URL(`../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-${subset}-wght-normal.woff2`, import.meta.url));
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', png: 'image/png' };
+// Served by us, so the pages make no outside request. Covers Latin, Russian and Kazakh.
+const font = (family, subset) => readFileSync(new URL(`../node_modules/@fontsource-variable/${family}/files/${family}-${subset}-wght-normal.woff2`, import.meta.url));
 // The audited Shamir package, served as it is; only its one import path is rewritten for the browser.
 const shamir = (name) => readFileSync(new URL(`../node_modules/shamir-secret-sharing/esm/${name}.js`, import.meta.url), 'utf8')
   .replace("'shamir-secret-sharing/csprng'", "'/shamir-csprng.js'");
@@ -22,8 +22,9 @@ function staticFile(pathname) {
   if (pathname === '/qrcode.js') return ['js', qrBundle()];
   if (pathname === '/shamir.js') return ['js', shamir('index')];
   if (pathname === '/shamir-csprng.js') return ['js', shamir('csprng')];
-  const subset = /^\/serif-(latin|latin-ext|cyrillic|cyrillic-ext)\.woff2$/.exec(pathname);
-  if (subset) return ['woff2', font(subset[1])];
+  const f = /^\/font-(inter|jetbrains-mono)-(latin|latin-ext|cyrillic|cyrillic-ext)\.woff2$/.exec(pathname);
+  if (f) return ['woff2', font(f[1], f[2])];
+  if (pathname === '/assets/envelope-sealed.png' || pathname === '/assets/seal.png') return ['png', file(pathname.slice(1))];
   const name = pathname.slice(1);
   return ASSETS.includes(name) ? [name.split('.').pop(), file(name)] : null;
 }
