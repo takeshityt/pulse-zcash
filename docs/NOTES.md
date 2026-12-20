@@ -7,8 +7,9 @@ All times are UTC+5. Testnet coins only.
 | First real payment from another person's wallet, memo "PULSE1 test" | 0.01 TAZ | `2c44e936095a863b331bc43bd3fd2263b83a10c1ebdede725a72e3540278eb50` | 4765661 | Received and memo read 36 s after the block time. Not a check-in, no deadline moved |
 | Program wallet to our separate owner wallet | 0.005 TAZ | `626b94607fecb62671830ae5aebc79a466b88b0fecd8a7c6f0f3204bff83feaf` | 4765792 | Mined |
 | Real check-in from the owner wallet to vault 293ad6ec36fd45e7 | 0.001 TAZ | `0bddd6f12d5f77a75d97a02fc221da33f73276e29636e435899e3724eb8144d4` | 4765809 | Deadline moved from 19:04:41 to 19:12:12, which is the block time plus 2 hours |
+| Second real check-in to the same vault | 0.001 TAZ | `2043be28df3f4e6e9b542207216819e4938d526f193ad25f1eca7ec759031c8e` | 4766078 | Deadline moved from 20:26:41 to 21:14:33, which is the block time plus 2 hours. Seen as mined about 40 seconds after sending |
 
-About the check-in:
+About the first check-in:
 - Sent at 17:11:38, block time 17:12:12, seen as mined at 17:12:24: about 46 seconds.
 - A fresh wallet rebuilt from the seed found the payment once. After a server restart with a full rescan the vault still had one check-in, the same deadline and 0.001 TAZ received.
 - We own both wallets. The owner wallet has its own seed (`scripts/owner-wallet.js`) and was funded by the program wallet, because our phone wallet was still syncing. The transaction itself is a normal shielded testnet payment.
