@@ -74,6 +74,8 @@ form .check { display: flex; gap: 10px; align-items: baseline; }
 .qr svg { width: 240px; max-width: 100%; height: auto; display: block; }
 .card { border: 2px solid var(--ink); padding: 18px; max-width: 420px; }
 .card .qr { margin: 8px 0 12px -10px; }
+.cards { display: grid; gap: 24px; }
+.check small { display: block; font-weight: 400; font-size: 15px; color: var(--muted); }
 .letter { font: 21px/1.65 var(--letter); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 66ch; margin: 0; }
 .draft { margin-top: 26px; }
 .draft p { white-space: pre-wrap; }
@@ -100,4 +102,4 @@ dt { color: var(--muted); } dd { margin: 0; font-weight: 600; font-variant-numer
   dd + dt { margin-top: 0; }
 }
 [hidden] { display: none !important; }
-@media print { body * { visibility: hidden; } .card, .card * { visibility: visible; } .card { position: absolute; top: 0; left: 0; } }
+@media print { body * { visibility: hidden; } .card, .card * { visibility: visible; } .cards { position: absolute; top: 0; left: 0; } .card { break-inside: avoid; } .card button { display: none; } }

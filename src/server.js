@@ -9,12 +9,17 @@ import { qrBundle } from './qr-bundle.js';
 
 const file = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url));
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8' };
-const ASSETS = ['crypto.js', 'ui.js', 'create.js', 'owner.js', 'recipient.js', 'style.css'];
+// The audited Shamir package, served as it is; only its one import path is rewritten for the browser.
+const shamir = (name) => readFileSync(new URL(`../node_modules/shamir-secret-sharing/esm/${name}.js`, import.meta.url), 'utf8')
+  .replace("'shamir-secret-sharing/csprng'", "'/shamir-csprng.js'");
+const ASSETS = ['crypto.js', 'shares.js', 'ui.js', 'create.js', 'owner.js', 'recipient.js', 'style.css'];
 function staticFile(pathname) {
   if (pathname === '/') return ['html', file('create.html')];
   if (/^\/o\/[0-9a-f]{16}$/.test(pathname)) return ['html', file('owner.html')];
   if (/^\/r\/[0-9a-f]{16}$/.test(pathname)) return ['html', file('recipient.html')];
   if (pathname === '/qrcode.js') return ['js', qrBundle()];
+  if (pathname === '/shamir.js') return ['js', shamir('index')];
+  if (pathname === '/shamir-csprng.js') return ['js', shamir('csprng')];
   const name = pathname.slice(1);
   return ASSETS.includes(name) ? [name.split('.').pop(), file(name)] : null;
 }

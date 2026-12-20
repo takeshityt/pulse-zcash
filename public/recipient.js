@@ -1,14 +1,24 @@
 import { openLetter, recipientAuth } from '/crypto.js';
+import { combine } from '/shamir.js';
+import { cardKind, combineCards, parseCardLink } from '/shares.js';
 import { $, fragment, post, show, systemLine, text, vaultId } from '/ui.js';
 
-const halfA = fragment(); // stays in this browser
+let halfA = fragment(); // stays in this browser
 const id = vaultId();
+const mine = { vaultId: id, secret: halfA };
+const isShare = cardKind(halfA) === 'share';
 let letter = null;
 let timer;
 
 async function check() {
   systemLine($('system'));
   if (letter !== null) return;
+  if (isShare && halfA === mine.secret) {
+    text('headline', 'This letter needs two cards.');
+    text('detail', 'You have one of three. One card alone reveals nothing.');
+    show('combine', true);
+    return;
+  }
   try {
     const { status, body } = await post(`/api/vaults/${id}/open`, { auth: await recipientAuth(halfA) });
     if (status === 409) { text('headline', 'This letter is sealed.'); text('detail', 'It opens only after its owner goes silent. You can leave this page open or come back later.'); }
@@ -19,9 +29,28 @@ async function check() {
       text('detail', 'Its owner stopped checking in or asked for help. It was decrypted in this browser.');
       text('letter', letter);
       show('opened', true);
+    } else if (isShare) {
+      halfA = mine.secret;
+      text('headline', 'This letter needs two cards.');
+      text('detail', 'You have one of three. One card alone reveals nothing.');
+      show('combine', true);
+      text('combine-error', 'These two cards do not open a letter. Check the second link. The letter may also have been cancelled.');
+      show('combine-error', true);
     } else { text('headline', 'There is no letter for this card.'); text('detail', 'It may have been cancelled, or the link is incomplete. Scan the code on the card again.'); }
   } catch { if (letter === null) text('detail', 'Cannot check the letter right now. Trying again.'); }
 }
+
+$('combine').onsubmit = async (event) => {
+  event.preventDefault();
+  show('combine-error', false);
+  try {
+    const other = parseCardLink($('second').value);
+    if (!other) throw new Error('This is not a card link. Copy the whole link, including the part after #.');
+    halfA = await combineCards(mine, other, combine);
+    show('combine', false);
+    await check();
+  } catch (error) { text('combine-error', error.message); show('combine-error', true); }
+};
 
 $('press').onsubmit = async (event) => {
   event.preventDefault();

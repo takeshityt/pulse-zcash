@@ -12,6 +12,12 @@
 <header class="top"><a href="/">Pulse</a><span class="muted" id="system" role="status">Checking the chain</span></header>
 <main>
 <section class="state" aria-live="polite"><h1 id="headline">Checking the letter</h1><p id="detail"></p></section>
+<form id="combine" hidden>
+<label>Link of a second card <small>Ask another holder for their card link. Both cards stay in this browser.</small>
+<input id="second" autocomplete="off" spellcheck="false" required></label>
+<button>Combine the two cards</button>
+<p class="notice" id="combine-error" role="alert" hidden></p>
+</form>
 <section id="opened" hidden>
 <p class="letter" id="letter"></p>
 <div class="later">

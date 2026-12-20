@@ -8,8 +8,8 @@ Zcash Build Weekend. Category I: Payments, Finance & Commerce. Challenge: Overpa
 
 ## 1. Team
 
-- Name: TODO
-- Role: TODO
+- Name: Takeshi (solo builder)
+- Role: product, design and build with Claude Code
 
 ## 2. Project Description
 
@@ -22,6 +22,7 @@ Zcash Build Weekend. Category I: Payments, Finance & Commerce. Challenge: Overpa
 2. Half A goes on a printed QR card for the recipient. Half B and the encrypted letter go to the server. Neither half alone reveals anything about the key.
 3. The owner checks in with small shielded payments whose memo holds a one-time code.
 4. After missed check-ins and a grace period, the server gives half B to whoever proves they hold the card. The letter opens in the recipient's browser.
+   Optional: three recipients get one card each, and any two cards open the letter.
 5. A cancel phrase deletes the letter. A phrase that fits the owner's secret alarm rule releases it instead, while the owner's screen looks the same.
 
 **What is paid for, and where is the AI?** Each check-in is a payment for the service. Overpay's inference API compares an unrecognised cancel phrase with the alarm rule, and drafts a press statement in three languages after the recipient agrees.
@@ -49,7 +50,7 @@ The light server and any network observer can also see our server's connections.
 ## 4. Installation
 
 - **Prerequisites:** Node.js 22 (developed with 22.24), internet access. No Rust and no build step.
-- **Dependencies:** `@zcashlabs/zcash.js`, `@scure/bip39`, `qrcode`, `patch-package`.
+- **Dependencies:** `@zcashlabs/zcash.js`, `@scure/bip39`, `qrcode`, `shamir-secret-sharing`, `patch-package`.
 
 ```sh
 npm ci
@@ -91,6 +92,7 @@ The tests use an injected clock, simulated payments and simulated AI answers. Th
 | Open the card link at once | "This letter is sealed." |
 | Pay the request on the owner page from a testnet wallet | TODO after the real check-in: a new beat, and the deadline moves once |
 | Send nothing until the deadline and the extra wait pass | The owner page shows a flat line, and the card link opens the letter |
+| Tick "Use three recipients" when sealing, open one card and add the link of a second one | Two different cards open the letter after silence; one card, the same card twice or a card of another letter is refused |
 | Change one character in the part after `#` of the card link | "There is no letter for this card." |
 | `npm run check:duress` | Four real Overpay answers with their cost, or an honest "AI unavailable" |
 
@@ -101,7 +103,7 @@ Successful Overpay order ids are written to `docs/OVERPAY_PROOF.md`. If that fil
 Read these first.
 
 - **The server decides when silence has happened.** A dishonest or broken server can release half B early, or never.
-- Whoever holds both the card and half B can read the letter.
+- Whoever holds both the card (or two of three cards) and half B can read the letter.
 - Cancelling removes the ciphertext and half B from our storage. It is not forensic erasure.
 - **If the AI is unavailable, a duress phrase cannot release the letter.** The vault stays closed, deletes nothing and retries until the AI answers. While that cancel is pending, silence does not release the letter either.
 - A wrong AI answer on a duress phrase cannot be undone.
@@ -120,7 +122,6 @@ Not built. Nothing here is claimed as working.
 
 - **F2. Proof of life:** the recipient sees "alive, last signal N min ago" and the world sees nothing. Needs one account per vault, because a full viewing key of a shared wallet would show every vault's payments.
 - **F3. Funds release:** on release, send TAZ to a shielded address chosen by the owner. Testnet only.
-- **F4. Threshold recipients:** any 2 of 3 cards open the letter, with a reviewed Shamir library.
 - **Wallet-signature recovery:** regain a lost owner page by proving control of the wallet that paid.
 - **Mobile app:** check-in reminders and one-tap payments.
 - **Hosting:** a public instance with a real certificate and monitoring.
@@ -128,5 +129,6 @@ Not built. Nothing here is claimed as working.
 ## What was built and what was reused
 
 - Built during Build Weekend: everything in `src/`, `public/`, `scripts/` and `test/`.
+- The 2-of-3 split uses `shamir-secret-sharing` by Privy (Apache-2.0). Its authors publish audits by Cure53 and Zellic. We wrote no secret-sharing code of our own.
 - Reused: the packages listed under Installation, under their own licences. The patch to `@zcashlabs/zcash.js` (MIT) is in `patches/`.
-- AI-generated code: most of the code, tests and documentation was written by Claude Code under the direction of the team, and checked with the tests and the real testnet runs described above.
+- AI-generated code: most of the code, tests and documentation was written by Claude Code under the direction of Takeshi, and checked with the tests and the real testnet runs described above.

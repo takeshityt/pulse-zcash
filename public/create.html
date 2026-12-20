@@ -31,6 +31,7 @@
 <input id="phrase" required maxlength="100" autocomplete="off"></label>
 <label>Secret alarm <small>If someone forces you to cancel, a phrase that fits this rule releases the letter instead. The server can read this rule and sends it to an AI model.</small>
 <input id="rule" required maxlength="500" autocomplete="off" placeholder="If I mention rain, I am being forced."></label>
+<label class="check"><input type="checkbox" id="threshold"><span>Use three recipients <small>You get three cards. Any two of them open the letter; one alone reveals nothing.</small></span></label>
 <button id="submit">Seal the letter</button>
 <p class="alarm" id="error" role="alert" hidden></p>
 </form>
@@ -39,10 +40,11 @@
 <p>Do both steps now. Neither link can be recovered after you leave this page.</p>
 <div class="split">
 <div>
-<h2>Give this card to your recipient</h2>
-<p>Print it. It holds half of the key, which the server never sees.</p>
-<div class="card"><h2>A sealed letter for you</h2><div class="qr" id="card-qr"></div><p>Scan this code to check the letter. It opens only after its owner goes silent. Keep the card private.</p></div>
-<div class="row"><button id="print">Print the card</button><button class="quiet" id="copy-card">Copy the card link</button></div>
+<h2 id="cards-title">Give this card to your recipient</h2>
+<p id="cards-help">Print it. It holds half of the key, which the server never sees.</p>
+<div class="cards" id="cards"></div>
+<div class="row"><button id="print">Print</button></div>
+<template id="card"><div class="card"><h2>A sealed letter for you</h2><div class="qr"></div><p class="card-text">Scan this code to check the letter. It opens only after its owner goes silent. Keep the card private.</p><button class="quiet copy-card" type="button">Copy the card link</button></div></template>
 </div>
 <div>
 <h2>Keep your owner page private</h2>
