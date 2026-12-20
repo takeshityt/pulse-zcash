@@ -38,7 +38,7 @@ export async function aiCall({
   for (const [i, model] of models.entries()) {
     if (i) await new Promise((r) => setTimeout(r, pauseMs));
     try {
-      const a = await inferImpl({ messages, model, maxTokens, authorizationCents: 10 });
+      const a = await inferImpl({ messages, model, maxTokens, authorizationCents: 10, timeoutMs: 25_000 });
       onSuccess({ purpose, ...a });
       const value = parse(a.text);
       return { ok: true, value, costUsd: a.costUsd, model: a.model, orderId: a.orderId };

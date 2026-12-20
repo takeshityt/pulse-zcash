@@ -18,6 +18,7 @@ function staticFile(pathname) {
   const name = pathname.slice(1);
   return ASSETS.includes(name) ? [name.split('.').pop(), file(name)] : null;
 }
+const MAX_PRESS_CALLS = 10; // per vault: a card holder must not be able to spend all AI credits
 const HEADERS = {
   'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
@@ -62,6 +63,8 @@ export function createApp({ store, issueAddress, now = Date.now, chain = () => (
       if (m[2] === 'press') {
         if (consent !== true) return [400, { error: 'Consent is required' }];
         if (typeof letter !== 'string' || !letter.trim() || letter.length > 8000) return [400, { error: 'The letter must be 1 to 8000 characters' }];
+        if ((vault.pressCalls ?? 0) >= MAX_PRESS_CALLS) return [429, { error: 'The draft limit for this letter is reached' }];
+        store.put({ ...vault, pressCalls: (vault.pressCalls ?? 0) + 1 });
         const { statements, costUsd } = await draft(letter); // in memory only
         const fresh = store.get(vault.id);
         store.put({ ...fresh, aiCostUsd: fresh.aiCostUsd + costUsd });
