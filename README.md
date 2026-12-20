@@ -47,6 +47,34 @@ Who can see what:
 
 The light server and any network observer can also see our server's connections. Anyone who opens a page shows their IP address to our server.
 
+### How it protects the owner and the letter
+
+| Threat | What Pulse does | Checked by |
+|---|---|---|
+| Our server stops, or the chain stalls | That time is added to the deadline. A letter opens only after the scanned chain itself passed the deadline and the grace period | `test/vault.test.js`, `test/reliability.test.js` |
+| A check-in memo is copied and sent again | The code is an HMAC of the vault, the action and a counter, and each counter works once | `test/core.test.js` |
+| The same payment is found twice after a rescan | Each transaction output is counted once | `test/core.test.js`, `test/reliability.test.js` |
+| Someone watches the owner cancel under pressure | Cancel and duress give byte-identical server responses, also during an AI outage | `test/e2e.test.js`, `test/pages.test.js` |
+| A phrase or letter contains instructions for the AI | It is sent as quoted JSON data. Only the exact words DURESS, NORMAL or INJECTION are accepted, and the AI has no way to delete anything | `test/reliability.test.js` |
+| The AI is down | Retry, keep the vault armed, say so on screen. No invented output | `test/reliability.test.js` |
+| Secrets in logs or in the repository | Logs hold error codes only. `npm run scan` searches the log and the git history for the real secrets | `npm run scan` |
+
+The injection tests check our handling, with simulated model answers. They do not prove that a model can never be fooled. A fooled model can do one of two things: release the letter to the card holder, or leave the vault unchanged.
+
+### Code map
+
+| Path | Purpose |
+|---|---|
+| `public/crypto.js` | Letter encryption, key split, one-time codes. Shared by the browser and Node |
+| `public/shares.js` | 2-of-3 recipient cards |
+| `src/vault.js` | State machine: armed, grace, released, cancelled. Pure functions |
+| `src/engine.js` | Applies payments, resolves cancels, builds the owner's view |
+| `src/loop.js` | Sync, process, recover from failures |
+| `src/wallet.js` | Testnet wallet, the only place that issues addresses |
+| `src/ai.js`, `src/overpay.js` | The only path to Overpay |
+| `src/duress.js`, `src/press.js` | The two AI tasks |
+| `src/server.js` | Pages and the JSON API |
+
 ## 4. Installation
 
 - **Prerequisites:** Node.js 22 (developed with 22.24), internet access. No Rust and no build step.
@@ -83,7 +111,7 @@ Keep `.env` and `data/` private. They hold the wallet seed and the vault records
 npm test
 ```
 
-The tests use an injected clock, simulated payments and simulated AI answers. They need no network, no funds and no key.
+The tests use an injected clock, simulated payments and simulated AI answers. They need no internet, no funds and no key.
 
 | Do | See |
 |---|---|
@@ -94,6 +122,8 @@ The tests use an injected clock, simulated payments and simulated AI answers. Th
 | Send nothing until the deadline and the extra wait pass | The owner page shows a flat line, and the card link opens the letter |
 | Tick "Use three recipients" when sealing, open one card and add the link of a second one | Two different cards open the letter after silence; one card, the same card twice or a card of another letter is refused |
 | Change one character in the part after `#` of the card link | "There is no letter for this card." |
+| Stop the server with `kill -9` and start it again | All vaults are still there and in the same state |
+| `npm run scan` | "clean" for the server log, the tracked files and the git history |
 | `npm run check:duress` | Four real Overpay answers with their cost, or an honest "AI unavailable" |
 
 Successful Overpay order ids are written to `docs/OVERPAY_PROOF.md`. If that file is missing, no call has succeeded yet.

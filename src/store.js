@@ -7,10 +7,12 @@ export function openStore(file) {
     get: (id) => vaults.get(id),
     all: () => [...vaults.values()],
     put(vault) {
-      vaults.set(vault.id, vault);
-      if (!file) return;
-      writeFileSync(`${file}.tmp`, JSON.stringify([...vaults.values()]), { mode: 0o600 });
-      renameSync(`${file}.tmp`, file);
+      const next = new Map(vaults).set(vault.id, vault);
+      if (file) {
+        writeFileSync(`${file}.tmp`, JSON.stringify([...next.values()]), { mode: 0o600 });
+        renameSync(`${file}.tmp`, file);
+      }
+      vaults.set(vault.id, vault); // only after the disk write worked
     },
   };
 }
