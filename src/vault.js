@@ -35,7 +35,7 @@ export function applyCheckIn(vault, payment, counter = vault.lastCounter + 1) {
   const deadline = Math.max(vault.deadline, payment.paidAt + vault.intervalMs * vault.missed);
   return {
     ...recordPayment(vault, payment, counter), deadline, state: 'armed',
-    beats: [...vault.beats, { at: payment.paidAt, txid: payment.txid }],
+    beats: [...vault.beats, { at: payment.paidAt, txid: payment.txid, height: payment.height ?? null, value: payment.value, counter, size: null }],
   };
 }
 

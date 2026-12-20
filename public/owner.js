@@ -25,6 +25,19 @@ const WORDS = {
   released: () => ['The signal stopped. The letter is open.', 'Your recipient can now read it with their card.'],
 };
 
+// Left: only fields checked against a public testnet explorer. Right: what the owner knows.
+async function renderPanel(active) {
+  const beat = view.beats.at(-1);
+  show('panel', Boolean(beat));
+  if (!beat) return;
+  text('w-txid', beat.txid); text('w-block', String(beat.height ?? 'unknown'));
+  text('w-time', new Date(beat.at).toLocaleString()); text('w-size', beat.size ? `${beat.size} bytes` : 'Loading');
+  $('w-link').href = `https://blockexplorer.one/zcash/testnet/tx/${beat.txid}`;
+  text('y-meaning', `Check-in number ${beat.counter}: I am alive`); text('y-amount', taz(beat.value));
+  text('y-memo', await buildMemo({ ownerSecret, vaultId: id, action: 'OK', counter: beat.counter }));
+  text('y-deadline', active ? clock(view.deadline) : 'Passed');
+}
+
 async function render() {
   const [headline, detail] = WORDS[view.state]();
   text('headline', headline); text('detail', detail);
@@ -34,7 +47,8 @@ async function render() {
   show('ecg', active || view.state === 'released'); show('money', active || view.state === 'released');
   show('shortfall', active && view.shortfallZat > 0);
   if (!active && view.state !== 'released') {
-    for (const el of ['ecg', 'ok-qr', 'cancel-qr']) $(el).textContent = '';
+    for (const el of ['ecg', 'ok-qr', 'cancel-qr', 'y-memo', 'w-txid']) $(el).textContent = '';
+    show('panel', false);
     for (const el of ['ok-memo', 'cancel-memo', 'phrase']) $(el).value = '';
     for (const el of ['ok-wallet', 'cancel-wallet']) $(el).removeAttribute('href');
     return;
@@ -44,6 +58,7 @@ async function render() {
   // Demo rate only: TAZ has no value.
   text('received', `${taz(view.receivedZat)} (about $${((view.receivedZat / 1e8) * 50).toFixed(4)} at a demo rate of $50; TAZ has no value)`);
   text('cost', `$${view.aiCostUsd.toFixed(6)}`);
+  await renderPanel(active);
   if (active && shownCounter !== view.nextCounter) {
     shownCounter = view.nextCounter;
     const memo = await memoFor('OK');

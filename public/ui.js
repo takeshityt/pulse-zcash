@@ -32,11 +32,18 @@ export function copyButton(button, getValue) {
 }
 
 // One beat per real check-in. beats: [{ at }]; end: flatline time after a release, or null.
-export function drawEcg(host, { start, beats, deadline, now, end }) {
+// The line is redrawn with motion only when something happened: first view, new beat, flatline.
+export function drawEcg(host, { start, beats: all, deadline, now, end }) {
+  const event = `${all.length}/${end != null}`;
+  const moved = host.dataset.event !== event;
+  host.dataset.event = event;
   const H = 220;
   const shown = matchMedia('(min-width: 760px)').matches ? 220 : 160;
   const W = (Math.max(320, host.clientWidth) * H) / shown;
   const mid = 130;
+  // Narrow screens show only the latest beats that fit without touching.
+  const beats = all.slice(-Math.max(2, Math.floor(W / 110)));
+  if (beats.length < all.length) start = beats[0].at - (now - beats[0].at) * 0.08;
   const last = Math.max(now, deadline ?? now);
   const x = (t) => 24 + ((t - start) / Math.max(1, last - start)) * (W - 130);
   const stop = x(end ?? now);
@@ -52,10 +59,10 @@ export function drawEcg(host, { start, beats, deadline, now, end }) {
   const ended = end != null;
   const mark = deadline && !ended ? `<line class="mark" x1="${x(deadline)}" x2="${x(deadline)}" y1="30" y2="200"/><text x="${Math.min(x(deadline) + 8, W - 92)}" y="46">deadline</text>` : '';
   const tip = ended
-    ? `<path class="trace flat" d="M${tail} ${mid} L${W} ${mid}"/><text x="${Math.min(tail + 20, W - 130)}" y="${mid - 16}">no signal</text>`
+    ? `<path class="trace flat" pathLength="1" d="M${tail} ${mid} L${W} ${mid}"/><text class="gone" x="${Math.min(tail + 20, W - 130)}" y="${mid - 16}">no signal</text>`
     : `<circle class="pen" cx="${tail}" cy="${mid}" r="6"/>`;
-  const label = `${beats.length} check-ins recorded. ${ended ? 'The signal stopped and the letter opened.' : 'The signal is live.'}`;
-  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><path class="trace" d="${d}"/>${mark}${tip}</svg>`;
+  const label = `${all.length} check-ins recorded. ${ended ? 'The signal stopped and the letter opened.' : 'The signal is live.'}`;
+  host.innerHTML = `<svg class="${moved ? 'moved' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><path class="trace" pathLength="1" d="${d}"/>${mark}${tip}</svg>`;
 }
 
 export async function systemLine(el) {

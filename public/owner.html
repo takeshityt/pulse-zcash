@@ -22,7 +22,7 @@
 <p>Pay from a testnet wallet. The address, amount and memo are filled in. Each memo works once.</p>
 <a class="button wallet" id="ok-wallet">Open in wallet</a>
 <div class="qr pay-qr" id="ok-qr"></div>
-<p class="muted">Wallet did not open? Copy the memo and the address below, and send <span id="price"></span>.</p>
+<p class="muted">No luck with that? Copy the memo and the address below, and send <span id="price"></span>.</p>
 <label>Memo <textarea class="memo" id="ok-memo" readonly></textarea></label>
 <div class="row"><button id="copy-memo">Copy the memo</button><button class="quiet" id="copy-address">Copy the address</button></div>
 </section>
@@ -34,6 +34,17 @@
 </section>
 </div>
 </div>
+<section id="panel" hidden class="later">
+<h2>Your last check-in, seen from both sides</h2>
+<div class="sides">
+<div class="world"><h3>What the world sees</h3><dl>
+<dt>Transaction</dt><dd id="w-txid" class="hash"></dd><dt>Block</dt><dd id="w-block"></dd><dt>Time</dt><dd id="w-time"></dd><dt>Size</dt><dd id="w-size"></dd>
+<dt>Sender</dt><dd class="hid">Hidden</dd><dt>Recipient</dt><dd class="hid">Hidden</dd><dt>Amount</dt><dd class="hid">Hidden</dd><dt>Memo</dt><dd class="hid">Hidden</dd></dl></div>
+<div class="you"><h3>What you see</h3><dl>
+<dt>Meaning</dt><dd id="y-meaning"></dd><dt>Recipient</dt><dd>This vault</dd><dt>Amount</dt><dd id="y-amount"></dd><dt>Memo</dt><dd id="y-memo" class="hash"></dd><dt>New deadline</dt><dd id="y-deadline"></dd></dl></div>
+</div>
+<p class="muted">Our server also sees the right side. <a id="w-link" target="_blank" rel="noopener noreferrer">Compare on a public testnet explorer</a>. Opening it tells that site which transaction interests you.</p>
+</section>
 <section id="money" hidden class="later"><h2>What this vault earned and cost</h2>
 <dl><dt>Received</dt><dd id="received"></dd><dt>Overpay AI cost</dt><dd id="cost"></dd></dl></section>
 </main>

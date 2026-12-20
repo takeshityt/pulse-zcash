@@ -7,6 +7,19 @@ systemLine($('system'));
 drawEcg($('ecg'), { start: 0, now: 100, deadline: null, end: 72, beats: [10, 24, 38, 52, 66].map((at) => ({ at })) });
 $('ecg').querySelector('svg').insertAdjacentHTML('beforeend', '<text x="24" y="34">Example</text>');
 
+// The opening scene: an unreadable letter becomes readable when the example line goes flat.
+const SAMPLE = 'If you are reading this, I have not checked in. Look in the blue folder.';
+const NOISE = 'x7Qa9ZkR2mVt4LpW8sHc3NfY6dJb';
+const scramble = (open) => [...SAMPLE].map((c, i) => (i < open || c === ' ' ? c : NOISE[(i * i * 5 + i * 3 + open) % NOISE.length])).join('');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) text('sample', SAMPLE);
+else {
+  text('sample', scramble(0));
+  setTimeout(() => {
+    let open = 0;
+    const step = setInterval(() => { open += 2; text('sample', scramble(open)); if (open >= SAMPLE.length) clearInterval(step); }, 35);
+  }, 2600);
+}
+
 $('form').onsubmit = async (event) => {
   event.preventDefault();
   $('submit').disabled = true;

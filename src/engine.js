@@ -87,6 +87,18 @@ export async function processPass(store, { payments, sync, now = Date.now, class
   }
 }
 
+// Adds the public size to new check-ins, for the "what the world sees" panel.
+export async function addPublicSizes(store, sizeOf) {
+  for (const { id, beats } of store.all()) {
+    for (const beat of beats.filter((b) => b.txid && b.size === null)) {
+      const size = await sizeOf(beat.txid).catch(() => null);
+      if (size === null) continue;
+      const v = store.get(id);
+      store.put({ ...v, beats: v.beats.map((b) => (b.txid === beat.txid ? { ...b, size } : b)) });
+    }
+  }
+}
+
 // What the owner page may see. A cancel and a duress release must give identical output,
 // because someone may be watching the owner.
 export function ownerView(v, now) {

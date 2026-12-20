@@ -86,6 +86,10 @@ export function treeStateTime(bytes) {
   }
   throw new Error('Block time is missing');
 }
+// Size in bytes of the public transaction, as any node or explorer sees it.
+export async function publicSize(light, txid) {
+  return (await light.getTransaction({ txid }))?.raw.length ?? null;
+}
 export async function blockTime(light, height) {
   return treeStateTime((await light.getTreeState({ height })).encoded);
 }

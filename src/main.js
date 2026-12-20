@@ -1,9 +1,9 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { aiStatus, probeAi } from './ai.js';
-import { processPass } from './engine.js';
+import { addPublicSizes, processPass } from './engine.js';
 import { createApp } from './server.js';
 import { openStore } from './store.js';
-import { assertTestnet, blockTime, listPayments, nextAddress, openWallet } from './wallet.js';
+import { assertTestnet, blockTime, listPayments, nextAddress, openWallet, publicSize } from './wallet.js';
 
 assertTestnet();
 mkdirSync('data', { recursive: true });
@@ -34,6 +34,7 @@ for (;;) {
     chain = { ...chain, ok: true };
     const payments = (await listPayments(opened)).map((p) => ({ ...p, value: Number(p.value), paidAt: p.blockTime * 1000 }));
     await processPass(store, { payments, sync: chain, aiUp: aiStatus.state === 'available' });
+    await addPublicSizes(store, (txid) => publicSize(opened.light, txid));
   } catch (error) {
     chain = { ...chain, ok: false };
     console.error('sync paused, vaults stay closed:', error.code ?? error.name);
