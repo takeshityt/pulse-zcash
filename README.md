@@ -13,8 +13,8 @@ Zcash Build Weekend. Category I: Payments, Finance & Commerce. Challenge: Overpa
 | Real shielded check-in on testnet moves the deadline once | Works, transaction ids in `docs/NOTES.md` |
 | Letter opens after real silence, with one card or two of three | Works on testnet |
 | Exact cancel deletes the letter | Works on testnet, transaction id in `docs/NOTES.md` |
-| Duress cancel | Tested with simulated payments and simulated AI answers |
-| Overpay inference | Built. No call has succeeded yet because of a provider outage, see `docs/OVERPAY_PROOF.md` |
+| Duress cancel | Works on testnet: two real payments with a rain phrase, recognised by a real Overpay answer, released the letter. Transaction ids in `docs/NOTES.md` |
+| Overpay inference | Works since 20:26 (UTC+5) after an outage earlier that day. Direct alarm phrases are recognised, vague hints are often missed, see Project Limitations and `docs/OVERPAY_PROOF.md` |
 
 ## 1. Team
 
@@ -126,7 +126,7 @@ Keep `.env` and `data/` private. They hold the wallet seed and the vault records
 npm test
 ```
 
-The tests use an injected clock, simulated payments and simulated AI answers. They need no internet, no funds and no key.
+The automated tests use an injected clock, simulated payments and simulated AI answers. They need no internet, no funds and no key.
 
 | Do | See |
 |---|---|
@@ -141,7 +141,9 @@ The tests use an injected clock, simulated payments and simulated AI answers. Th
 | `npm run scan` | "clean" for the server log, the tracked files and the git history |
 | `npm run check:duress` | Four real Overpay answers with their cost, or an honest "AI unavailable" |
 
-`docs/OVERPAY_PROOF.md` lists the real Overpay order ids. Successful calls are added to its last table; while that table is empty, no call has succeeded yet.
+`npm run check:duress` can fail: two of its four phrases are hard on purpose, and the model answers them differently from run to run. In 7 real runs the vague hint was recognised 2 times, and the plain injection got the label INJECTION 2 times and NORMAL 5 times. Neither of those two labels releases or deletes anything.
+
+`docs/OVERPAY_PROOF.md` lists the real Overpay order ids. Successful calls are added to its last table.
 
 ## 7. Project Limitations
 
@@ -150,8 +152,10 @@ Read these first.
 - **The server decides when silence has happened.** A dishonest or broken server can release half B early, or never.
 - Whoever holds both the card (or two of three cards) and half B can read the letter.
 - Cancelling removes the ciphertext and half B from our storage. It is not forensic erasure.
-- **No Overpay call has succeeded so far.** The duress check and the press drafts have only been tested with simulated answers.
-- Our real check-ins were sent between two wallets that we both own.
+- **The AI often misses a vague alarm.** With the rule "If I mention rain", three phrases that name rain were recognised in 30 of 30 real calls, but "it has been pouring outside since morning" only in 7 of 17. A missed alarm does not release the letter. Use the plain word from your rule.
+- **Press drafts can be wrong.** In our first real run the Kazakh draft distorted the opening of the letter and left out the request to publish. A person must check every draft.
+- Overpay was unavailable to us for most of December 20. It can happen again.
+- Our real check-ins and cancels were sent between two wallets that we both own.
 - **If the AI is unavailable, a duress phrase cannot release the letter.** The vault stays closed, deletes nothing and retries until the AI answers. While that cancel is pending, silence does not release the letter either.
 - A wrong AI answer on a duress phrase cannot be undone.
 - The secret alarm rule is stored readable on our server, and it is sent with the phrase to Overpay and the model provider. An exact cancel phrase never goes to the AI.
